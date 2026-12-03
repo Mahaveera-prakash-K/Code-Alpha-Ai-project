@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowLeftRight, AlertCircle, Sparkles } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeftRight, AlertCircle, Clock, Sparkles } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
-import { SUPPORTED_LANGUAGES } from '../data/languages';
+import {
+  getLanguageName,
+  POPULAR_TARGET_LANGUAGES,
+  SUPPORTED_LANGUAGES,
+} from '../data/languages';
 import { useSpeech } from '../hooks/useSpeech';
 import { useToast } from '../hooks/useToast';
 import { extractApiErrorMessage, isRequestCanceled } from '../services/api';
@@ -9,7 +13,8 @@ import {
   getSupportedLanguages,
   translateText,
 } from '../services/translationService';
-import type { Language, TranslationHistoryItem } from '../types';
+import type { Language, LanguagePair, TranslationHistoryItem } from '../types';
+import { downloadTranslationAsTxt } from '../utils/download';
 import { LanguageSelector } from './LanguageSelector';
 import { TextInputPanel } from './TextInputPanel';
 import { TranslationOutput } from './TranslationOutput';
@@ -20,6 +25,17 @@ interface TranslatorWorkspaceProps {
   onSaveHistory: (
     item: Omit<TranslationHistoryItem, 'id' | 'timestamp'>
   ) => void;
+  isFavorite: (
+    item: Pick<
+      TranslationHistoryItem,
+      'sourceText' | 'translatedText' | 'sourceLanguage' | 'targetLanguage'
+    >
+  ) => boolean;
+  onToggleFavorite: (
+    item: Omit<TranslationHistoryItem, 'id' | 'timestamp'>
+  ) => boolean;
+  recentPairs: LanguagePair[];
+  onAddRecentPair: (pair: LanguagePair) => void;
 }
 
 interface LocationReuseState {
@@ -31,6 +47,10 @@ interface LocationReuseState {
 
 export function TranslatorWorkspace({
   onSaveHistory,
+  isFavorite,
+  onToggleFavorite,
+  recentPairs,
+  onAddRecentPair,
 }: TranslatorWorkspaceProps) {
   const location = useLocation();
   const reuseState = (location.state as LocationReuseState | null) ?? null;
@@ -82,6 +102,69 @@ export function TranslatorWorkspace({
     };
   }, []);
 
+  const handleSwapLanguages = useCallback(() => {
+    if (loading) return;
+
+    const effectiveSource =
+      sourceLanguage === 'auto' ? detectedLanguage : sourceLanguage;
+
+    if (!effectiveSource || effectiveSource === 'auto') {
+      showToast(
+        'Select a specific source language or translate first to swap.',
+        'info'
+      );
+      return;
+    }
+
+    setSourceLanguage(targetLanguage);
+    setTargetLanguage(effectiveSource);
+    setDetectedLanguage(undefined);
+
+    if (translatedText) {
+      setSourceText(translatedText);
+      setTranslatedText(sourceText);
+    }
+    setError(null);
+  }, [
+    detectedLanguage,
+    loading,
+    showToast,
+    sourceLanguage,
+    sourceText,
+    targetLanguage,
+    translatedText,
+  ]);
+
+  const handleClear = useCallback(() => {
+    abortControllerRef.current?.abort();
+    isSubmittingRef.current = false;
+    stop();
+    setLoading(false);
+    setSourceText('');
+    setTranslatedText('');
+    setDetectedLanguage(undefined);
+    setError(null);
+    setCopied(false);
+  }, [stop]);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        handleSwapLanguages();
+      } else if (
+        (e.ctrlKey || e.metaKey) &&
+        e.shiftKey &&
+        e.key.toLowerCase() === 'x'
+      ) {
+        e.preventDefault();
+        handleClear();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleClear, handleSwapLanguages]);
+
   async function handleTranslate() {
     if (isSubmittingRef.current || loading) {
       return;
@@ -125,12 +208,20 @@ export function TranslatorWorkspace({
       setTranslatedText(result.translated_text);
       setDetectedLanguage(result.detected_language);
 
+      const resolvedSource = result.source_language || sourceLanguage;
+      const resolvedTarget = result.target_language || targetLanguage;
+
       onSaveHistory({
         sourceText: trimmed,
         translatedText: result.translated_text,
-        sourceLanguage: result.source_language || sourceLanguage,
-        targetLanguage: result.target_language || targetLanguage,
+        sourceLanguage: resolvedSource,
+        targetLanguage: resolvedTarget,
         detectedLanguage: result.detected_language,
+      });
+
+      onAddRecentPair({
+        sourceLanguage: sourceLanguage === 'auto' ? 'auto' : resolvedSource,
+        targetLanguage: resolvedTarget,
       });
 
       showToast('Translation completed.', 'success');
@@ -147,43 +238,6 @@ export function TranslatorWorkspace({
     }
   }
 
-  function handleSwapLanguages() {
-    if (loading) return;
-
-    const effectiveSource =
-      sourceLanguage === 'auto' ? detectedLanguage : sourceLanguage;
-
-    if (!effectiveSource || effectiveSource === 'auto') {
-      showToast(
-        'Select a specific source language or translate first to swap.',
-        'info'
-      );
-      return;
-    }
-
-    setSourceLanguage(targetLanguage);
-    setTargetLanguage(effectiveSource);
-    setDetectedLanguage(undefined);
-
-    if (translatedText) {
-      setSourceText(translatedText);
-      setTranslatedText(sourceText);
-    }
-    setError(null);
-  }
-
-  function handleClear() {
-    abortControllerRef.current?.abort();
-    isSubmittingRef.current = false;
-    stop();
-    setLoading(false);
-    setSourceText('');
-    setTranslatedText('');
-    setDetectedLanguage(undefined);
-    setError(null);
-    setCopied(false);
-  }
-
   async function handleCopy() {
     if (!translatedText) return;
     try {
@@ -194,6 +248,33 @@ export function TranslatorWorkspace({
     } catch {
       showToast('Unable to copy to clipboard.', 'error');
     }
+  }
+
+  function handleDownloadTxt() {
+    if (!translatedText) return;
+    downloadTranslationAsTxt({
+      sourceText,
+      translatedText,
+      sourceLanguage,
+      targetLanguage,
+      detectedLanguage,
+    });
+    showToast('Translation downloaded as TXT.', 'success');
+  }
+
+  function handleFavoriteCurrent() {
+    if (!translatedText.trim() || !sourceText.trim()) return;
+    const added = onToggleFavorite({
+      sourceText: sourceText.trim(),
+      translatedText,
+      sourceLanguage: detectedLanguage || sourceLanguage,
+      targetLanguage,
+      detectedLanguage,
+    });
+    showToast(
+      added ? 'Saved to favorites.' : 'Removed from favorites.',
+      added ? 'success' : 'info'
+    );
   }
 
   function handleSpeakSource() {
@@ -211,6 +292,17 @@ export function TranslatorWorkspace({
       showToast('Text-to-speech is unavailable in this browser.', 'error');
     }
   }
+
+  const currentFavorited = Boolean(
+    translatedText.trim() &&
+      sourceText.trim() &&
+      isFavorite({
+        sourceText: sourceText.trim(),
+        translatedText,
+        sourceLanguage: detectedLanguage || sourceLanguage,
+        targetLanguage,
+      })
+  );
 
   return (
     <section
@@ -237,7 +329,7 @@ export function TranslatorWorkspace({
             onClick={handleSwapLanguages}
             disabled={loading}
             aria-label="Swap source and target languages"
-            title="Swap languages"
+            title="Swap languages (Ctrl+Shift+S)"
             className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition-all hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-400"
           >
             <ArrowLeftRight className="h-4 w-4" />
@@ -251,6 +343,58 @@ export function TranslatorWorkspace({
           languages={languages}
           disabled={loading}
         />
+      </div>
+
+      {/* Popular target suggestions & Recent language pairs */}
+      <div className="mt-3 flex flex-col gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
+            Popular:
+          </span>
+          {POPULAR_TARGET_LANGUAGES.map((lang) => {
+            const active = targetLanguage === lang.code;
+            return (
+              <button
+                key={lang.code}
+                type="button"
+                disabled={loading}
+                onClick={() => setTargetLanguage(lang.code)}
+                className={`rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                  active
+                    ? 'bg-indigo-600 text-white dark:bg-indigo-500'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                }`}
+              >
+                {lang.name}
+              </button>
+            );
+          })}
+        </div>
+
+        {recentPairs.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 dark:text-slate-500">
+              <Clock className="h-3 w-3" />
+              Recent pairs:
+            </span>
+            {recentPairs.map((pair) => (
+              <button
+                key={`${pair.sourceLanguage}->${pair.targetLanguage}`}
+                type="button"
+                disabled={loading}
+                onClick={() => {
+                  setSourceLanguage(pair.sourceLanguage);
+                  setTargetLanguage(pair.targetLanguage);
+                  setDetectedLanguage(undefined);
+                }}
+                className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-medium text-slate-600 transition-colors hover:border-indigo-300 hover:text-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:border-indigo-700 dark:hover:text-indigo-400"
+              >
+                {getLanguageName(pair.sourceLanguage, languages)} →{' '}
+                {getLanguageName(pair.targetLanguage, languages)}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Inline error banner */}
@@ -284,7 +428,10 @@ export function TranslatorWorkspace({
           loading={loading}
           error={error}
           copied={copied}
+          isFavorited={currentFavorited}
           onCopy={handleCopy}
+          onDownload={handleDownloadTxt}
+          onToggleFavorite={handleFavoriteCurrent}
           onSpeak={handleSpeakTarget}
           isSpeaking={speakingTarget === 'target'}
           speechSupported={speechSupported}
@@ -294,7 +441,19 @@ export function TranslatorWorkspace({
       {/* Primary action bar */}
       <div className="mt-5 flex flex-col items-center justify-between gap-3 sm:flex-row">
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Tip: Press <kbd className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">Ctrl</kbd> + <kbd className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">Enter</kbd> to translate quickly.
+          Shortcuts:{' '}
+          <kbd className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">
+            Ctrl+Enter
+          </kbd>{' '}
+          translate ·{' '}
+          <kbd className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">
+            Ctrl+Shift+S
+          </kbd>{' '}
+          swap ·{' '}
+          <kbd className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">
+            Ctrl+Shift+X
+          </kbd>{' '}
+          clear
         </p>
 
         <button

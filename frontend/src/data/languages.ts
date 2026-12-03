@@ -43,6 +43,16 @@ export const SUPPORTED_LANGUAGES: Language[] = [
   { code: 'he', name: 'Hebrew', nativeName: 'עברית' },
 ];
 
+export const POPULAR_TARGET_LANGUAGES: Language[] = [
+  { code: 'es', name: 'Spanish', nativeName: 'Español' },
+  { code: 'fr', name: 'French', nativeName: 'Français' },
+  { code: 'de', name: 'German', nativeName: 'Deutsch' },
+  { code: 'ta', name: 'Tamil', nativeName: 'தமிழ்' },
+  { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी' },
+  { code: 'ja', name: 'Japanese', nativeName: '日本語' },
+  { code: 'ar', name: 'Arabic', nativeName: 'العربية' },
+];
+
 export function getLanguageName(
   code: string,
   languages: Language[] = SUPPORTED_LANGUAGES

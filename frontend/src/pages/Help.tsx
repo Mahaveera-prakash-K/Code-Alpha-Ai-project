@@ -1,9 +1,10 @@
 import {
   ArrowLeftRight,
-  Copy,
+  Download,
   HelpCircle,
   Keyboard,
   Sparkles,
+  Star,
   Volume2,
 } from 'lucide-react';
 
@@ -16,9 +17,9 @@ const FEATURES = [
   },
   {
     icon: ArrowLeftRight,
-    title: 'One-Click Language Swap',
+    title: 'One-Click Language Swap & Recent Pairs',
     description:
-      'Swap source and target languages—along with your current text—using the swap button between the language selectors.',
+      'Swap source and target languages instantly, or pick from your recent language pairs and popular target languages.',
   },
   {
     icon: Volume2,
@@ -27,16 +28,22 @@ const FEATURES = [
       'Click "Listen" in either panel to hear spoken pronunciation via your browser’s Web Speech API.',
   },
   {
-    icon: Copy,
-    title: 'Instant Clipboard Copy',
+    icon: Star,
+    title: 'Favorites & History',
     description:
-      'Copy translated output with one click and receive immediate visual toast confirmation.',
+      'Bookmark important translations with the Favorite star and access them anytime in the History & Favorites page.',
+  },
+  {
+    icon: Download,
+    title: 'Download as TXT & Clipboard Copy',
+    description:
+      'Export any translation as a formatted .txt file or copy it to your clipboard with instant toast confirmation.',
   },
   {
     icon: Keyboard,
-    title: 'Keyboard Shortcut',
+    title: 'Keyboard Shortcuts',
     description:
-      'Press Ctrl + Enter (or Cmd + Enter on macOS) inside the text box to trigger translation immediately.',
+      'Use Ctrl+Enter to translate, Ctrl+Shift+S to swap languages, and Ctrl+Shift+X to clear the workspace.',
   },
 ];
 
@@ -86,12 +93,11 @@ export function Help() {
         <dl className="mt-4 space-y-4 text-sm">
           <div>
             <dt className="font-semibold text-slate-800 dark:text-slate-200">
-              Where is my translation history stored?
+              Where are my history, favorites, and recent pairs stored?
             </dt>
             <dd className="mt-1 text-slate-600 dark:text-slate-400">
-              Your recent translations (up to 50 items) are stored locally in your
-              browser via localStorage. You can delete individual items or clear
-              all history at any time.
+              They are stored locally in your browser via localStorage. You can
+              delete individual items or clear history/favorites at any time.
             </dd>
           </div>
           <div>

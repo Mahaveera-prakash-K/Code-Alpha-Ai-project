@@ -59,3 +59,8 @@ export interface TranslationHistoryItem {
   detectedLanguage?: string;
   timestamp: string;
 }
+
+export interface LanguagePair {
+  sourceLanguage: string;
+  targetLanguage: string;
+}

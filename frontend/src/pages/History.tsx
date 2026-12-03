@@ -4,11 +4,30 @@ import type { TranslationHistoryItem } from '../types';
 
 interface HistoryPageProps {
   items: TranslationHistoryItem[];
+  favorites: TranslationHistoryItem[];
+  isFavorite: (
+    item: Pick<
+      TranslationHistoryItem,
+      'sourceText' | 'translatedText' | 'sourceLanguage' | 'targetLanguage'
+    >
+  ) => boolean;
+  onToggleFavorite: (item: TranslationHistoryItem) => boolean;
   onRemoveItem: (id: string) => void;
+  onRemoveFavorite: (id: string) => void;
   onClearAll: () => void;
+  onClearFavorites: () => void;
 }
 
-export function History({ items, onRemoveItem, onClearAll }: HistoryPageProps) {
+export function History({
+  items,
+  favorites,
+  isFavorite,
+  onToggleFavorite,
+  onRemoveItem,
+  onRemoveFavorite,
+  onClearAll,
+  onClearFavorites,
+}: HistoryPageProps) {
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="mb-6 flex items-center gap-3">
@@ -17,18 +36,24 @@ export function History({ items, onRemoveItem, onClearAll }: HistoryPageProps) {
         </div>
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Translation History
+            History &amp; Favorites
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Review, copy, listen to, or reopen your recent translations.
+            Review, favorite, copy, download, listen to, or reopen your
+            translations.
           </p>
         </div>
       </div>
 
       <TranslationHistory
         items={items}
+        favorites={favorites}
+        isFavorite={isFavorite}
+        onToggleFavorite={onToggleFavorite}
         onRemoveItem={onRemoveItem}
+        onRemoveFavorite={onRemoveFavorite}
         onClearAll={onClearAll}
+        onClearFavorites={onClearFavorites}
       />
     </div>
   );

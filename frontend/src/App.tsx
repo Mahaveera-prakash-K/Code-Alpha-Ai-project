@@ -3,6 +3,8 @@ import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { ToastContainer } from './components/ToastContainer';
 import { ToastProvider } from './context/ToastContext';
+import { useFavorites } from './hooks/useFavorites';
+import { useRecentLanguagePairs } from './hooks/useRecentLanguagePairs';
 import { useTheme } from './hooks/useTheme';
 import { useTranslationHistory } from './hooks/useTranslationHistory';
 import { About } from './pages/About';
@@ -14,6 +16,14 @@ export function App() {
   const { theme, toggleTheme } = useTheme();
   const { history, addHistoryItem, removeHistoryItem, clearHistory } =
     useTranslationHistory();
+  const {
+    favorites,
+    isFavorite,
+    toggleFavorite,
+    removeFavorite,
+    clearFavorites,
+  } = useFavorites();
+  const { recentPairs, addRecentPair } = useRecentLanguagePairs();
 
   return (
     <ToastProvider>
@@ -24,15 +34,28 @@ export function App() {
             <Routes>
               <Route
                 path="/"
-                element={<Home onSaveHistory={addHistoryItem} />}
+                element={
+                  <Home
+                    onSaveHistory={addHistoryItem}
+                    isFavorite={isFavorite}
+                    onToggleFavorite={toggleFavorite}
+                    recentPairs={recentPairs}
+                    onAddRecentPair={addRecentPair}
+                  />
+                }
               />
               <Route
                 path="/history"
                 element={
                   <History
                     items={history}
+                    favorites={favorites}
+                    isFavorite={isFavorite}
+                    onToggleFavorite={toggleFavorite}
                     onRemoveItem={removeHistoryItem}
+                    onRemoveFavorite={removeFavorite}
                     onClearAll={clearHistory}
+                    onClearFavorites={clearFavorites}
                   />
                 }
               />

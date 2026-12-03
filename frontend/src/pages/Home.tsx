@@ -1,11 +1,22 @@
 import { History, Sparkles, Volume2 } from 'lucide-react';
 import { TranslatorWorkspace } from '../components/TranslatorWorkspace';
-import type { TranslationHistoryItem } from '../types';
+import type { LanguagePair, TranslationHistoryItem } from '../types';
 
 interface HomeProps {
   onSaveHistory: (
     item: Omit<TranslationHistoryItem, 'id' | 'timestamp'>
   ) => void;
+  isFavorite: (
+    item: Pick<
+      TranslationHistoryItem,
+      'sourceText' | 'translatedText' | 'sourceLanguage' | 'targetLanguage'
+    >
+  ) => boolean;
+  onToggleFavorite: (
+    item: Omit<TranslationHistoryItem, 'id' | 'timestamp'>
+  ) => boolean;
+  recentPairs: LanguagePair[];
+  onAddRecentPair: (pair: LanguagePair) => void;
 }
 
 const HIGHLIGHTS = [
@@ -23,13 +34,19 @@ const HIGHLIGHTS = [
   },
   {
     icon: History,
-    title: 'Saved Translation History',
+    title: 'History, Favorites & TXT Export',
     description:
-      'Every completed translation is stored locally so you can search, copy, or reopen it anytime.',
+      'Save favorite translations, browse recent language pairs, and export translations as TXT files.',
   },
 ];
 
-export function Home({ onSaveHistory }: HomeProps) {
+export function Home({
+  onSaveHistory,
+  isFavorite,
+  onToggleFavorite,
+  recentPairs,
+  onAddRecentPair,
+}: HomeProps) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       {/* Hero header */}
@@ -46,12 +63,18 @@ export function Home({ onSaveHistory }: HomeProps) {
         </h1>
         <p className="mx-auto mt-2.5 max-w-2xl text-sm text-slate-600 dark:text-slate-400 sm:text-base">
           Fast, accurate neural translation with automatic language detection,
-          instant audio playback, and searchable history.
+          instant audio playback, favorites, and searchable history.
         </p>
       </div>
 
       {/* Main Translator Workspace */}
-      <TranslatorWorkspace onSaveHistory={onSaveHistory} />
+      <TranslatorWorkspace
+        onSaveHistory={onSaveHistory}
+        isFavorite={isFavorite}
+        onToggleFavorite={onToggleFavorite}
+        recentPairs={recentPairs}
+        onAddRecentPair={onAddRecentPair}
+      />
 
       {/* Feature highlights */}
       <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
