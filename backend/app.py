@@ -42,6 +42,10 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     def method_not_allowed(_error):
         return error_response("Method not allowed", status_code=405)
 
+    @app.errorhandler(413)
+    def payload_too_large(_error):
+        return error_response("Request payload is too large", status_code=413)
+
     @app.errorhandler(500)
     def internal_error(_error):
         return error_response("Internal server error", status_code=500)
