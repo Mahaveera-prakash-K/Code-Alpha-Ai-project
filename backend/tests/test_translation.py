@@ -263,3 +263,87 @@ def test_get_languages_returns_supported_list(mock_get):
     assert len(data["data"]) == 2
     assert data["data"][0] == {"code": "en", "name": "English"}
     assert data["languages"][1] == {"code": "ta", "name": "Tamil"}
+
+
+@patch("services.translation_service.requests.post")
+def test_translate_tamil_to_english(mock_post):
+    mock_post.return_value = _mock_response(
+        200,
+        {"data": {"translations": [{"translatedText": "Hello, how are you?"}]}},
+    )
+
+    app = create_app(ConfiguredTestConfig)
+    client = app.test_client()
+
+    resp = client.post(
+        "/api/translate",
+        json={
+            "text": "வணக்கம், நீங்கள் எப்படி இருக்கிறீர்கள்?",
+            "source_language": "ta",
+            "target_language": "en",
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["success"] is True
+    assert data["translated_text"] == "Hello, how are you?"
+    assert data["source_language"] == "ta"
+    assert data["target_language"] == "en"
+
+
+@patch("services.translation_service.requests.post")
+def test_translate_english_to_hindi(mock_post):
+    mock_post.return_value = _mock_response(
+        200,
+        {"data": {"translations": [{"translatedText": "नमस्ते दुनिया"}]}},
+    )
+
+    app = create_app(ConfiguredTestConfig)
+    client = app.test_client()
+
+    resp = client.post(
+        "/api/translate",
+        json={
+            "text": "Hello world",
+            "source_language": "en",
+            "target_language": "hi",
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["success"] is True
+    assert data["translated_text"] == "नमस्ते दुनिया"
+    assert data["source_language"] == "en"
+    assert data["target_language"] == "hi"
+
+
+def test_translate_text_exceeds_max_length_returns_400():
+    app = create_app(ConfiguredTestConfig)
+    client = app.test_client()
+
+    resp = client.post(
+        "/api/translate",
+        json={
+            "text": "a" * 5001,
+            "source_language": "en",
+            "target_language": "ta",
+        },
+    )
+    assert resp.status_code == 400
+    assert "maximum limit" in resp.get_json()["message"].lower()
+
+
+def test_translate_oversized_payload_returns_413():
+    app = create_app(ConfiguredTestConfig)
+    client = app.test_client()
+
+    resp = client.post(
+        "/api/translate",
+        json={
+            "text": "x" * (70 * 1024),
+            "source_language": "en",
+            "target_language": "ta",
+        },
+    )
+    assert resp.status_code == 413
+    assert resp.get_json()["success"] is False
