@@ -1,14 +1,25 @@
+import logging
 from flask import Flask
 from flask_cors import CORS
 from config import Config
-from routes.health import health_bp
+from routes import health_bp, translation_bp
 from utils.responses import error_response
+
+
+def configure_logging(app: Flask) -> None:
+    """Configure application-wide logging without exposing secrets."""
+    level = logging.DEBUG if app.config.get("DEBUG") else logging.INFO
+    logging.basicConfig(
+        level=level,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    )
 
 
 def create_app(config_class: type[Config] = Config) -> Flask:
     """Application factory for the LinguaAI Flask backend."""
     app = Flask(__name__)
     app.config.from_object(config_class)
+    configure_logging(app)
 
     CORS(
         app,
@@ -17,10 +28,19 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     )
 
     app.register_blueprint(health_bp)
+    app.register_blueprint(translation_bp)
+
+    @app.errorhandler(400)
+    def bad_request(_error):
+        return error_response("Bad request", status_code=400)
 
     @app.errorhandler(404)
     def not_found(_error):
         return error_response("Resource not found", status_code=404)
+
+    @app.errorhandler(405)
+    def method_not_allowed(_error):
+        return error_response("Method not allowed", status_code=405)
 
     @app.errorhandler(500)
     def internal_error(_error):

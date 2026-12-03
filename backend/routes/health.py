@@ -16,5 +16,5 @@ def health_check():
             "version": "0.1.0",
             "translation_api_configured": translation_service.is_configured(),
         },
-        message="LinguaAI backend is running",
+        message="LinguaAI backend running",
     )
