@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: linguaai-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --config gunicorn.conf.py app:app
+    healthCheckPath: /api/health
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: FRONTEND_URL
+        sync: false
+      - key: GOOGLE_TRANSLATE_API_KEY
+        sync: false
+      - key: REQUEST_TIMEOUT
+        value: "10"
+      - key: MAX_TEXT_LENGTH
+        value: "5000"

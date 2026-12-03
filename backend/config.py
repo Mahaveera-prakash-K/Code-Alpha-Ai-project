@@ -7,17 +7,25 @@ load_dotenv()
 class Config:
     """Application configuration loaded from environment variables."""
 
-    FLASK_ENV: str = os.getenv("FLASK_ENV", "development")
-    DEBUG: bool = os.getenv("FLASK_DEBUG", "1") == "1" and FLASK_ENV != "production"
+    FLASK_ENV: str = os.getenv("FLASK_ENV", "development").strip()
+    IS_PRODUCTION: bool = FLASK_ENV == "production"
+    DEBUG: bool = (
+        False if IS_PRODUCTION else os.getenv("FLASK_DEBUG", "1") == "1"
+    )
     PORT: int = int(os.getenv("PORT", "5000"))
 
     FRONTEND_URL: str = os.getenv("FRONTEND_URL", "http://localhost:5173").strip()
-    _raw_origins: str = os.getenv(
-        "CORS_ORIGINS", f"{FRONTEND_URL},http://127.0.0.1:5173"
+    _default_origins: str = (
+        FRONTEND_URL
+        if IS_PRODUCTION
+        else f"{FRONTEND_URL},http://127.0.0.1:5173"
     )
+    _raw_origins: str = os.getenv("CORS_ORIGINS", _default_origins)
     CORS_ORIGINS: list[str] = list(
         dict.fromkeys(
-            origin.strip() for origin in _raw_origins.split(",") if origin.strip()
+            origin.strip().rstrip("/")
+            for origin in _raw_origins.split(",")
+            if origin.strip()
         )
     )
 
