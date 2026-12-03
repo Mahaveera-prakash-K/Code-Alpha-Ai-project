@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { fetchHealthStatus } from '../services/api';
+import { extractApiErrorMessage, isRequestCanceled } from '../services/api';
+import { checkBackendHealth } from '../services/translationService';
 import type { HealthStatus } from '../types';
 
 interface UseHealthCheckResult {
@@ -14,23 +15,19 @@ export function useHealthCheck(): UseHealthCheckResult {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let isMounted = true;
+    const controller = new AbortController();
 
     async function check() {
       try {
-        const res = await fetchHealthStatus();
-        if (isMounted) {
-          setHealth(res.data);
-          setError(null);
-        }
+        const res = await checkBackendHealth(controller.signal);
+        setHealth(res.data);
+        setError(null);
       } catch (err) {
-        if (isMounted) {
-          setError(
-            err instanceof Error ? err.message : 'Unable to reach backend API'
-          );
+        if (!isRequestCanceled(err)) {
+          setError(extractApiErrorMessage(err));
         }
       } finally {
-        if (isMounted) {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
@@ -38,7 +35,7 @@ export function useHealthCheck(): UseHealthCheckResult {
 
     check();
     return () => {
-      isMounted = false;
+      controller.abort();
     };
   }, []);
 

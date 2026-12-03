@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeftRight, AlertCircle, Sparkles } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { SUPPORTED_LANGUAGES } from '../data/languages';
 import { useSpeech } from '../hooks/useSpeech';
 import { useToast } from '../hooks/useToast';
+import { extractApiErrorMessage, isRequestCanceled } from '../services/api';
 import {
-  extractApiErrorMessage,
-  fetchSupportedLanguages,
+  getSupportedLanguages,
   translateText,
-} from '../services/api';
+} from '../services/translationService';
 import type { Language, TranslationHistoryItem } from '../types';
 import { LanguageSelector } from './LanguageSelector';
 import { TextInputPanel } from './TextInputPanel';
@@ -55,26 +55,38 @@ export function TranslatorWorkspace({
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
 
+  const isSubmittingRef = useRef<boolean>(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
   const { showToast } = useToast();
   const { speak, stop, speakingTarget, isSupported: speechSupported } = useSpeech();
 
   useEffect(() => {
-    let mounted = true;
-    fetchSupportedLanguages()
-      .then((res) => {
-        if (mounted && Array.isArray(res.data) && res.data.length > 0) {
-          setLanguages(res.data);
+    const controller = new AbortController();
+
+    getSupportedLanguages('en', controller.signal)
+      .then((list) => {
+        if (list.length > 0) {
+          setLanguages(list);
         }
       })
-      .catch(() => {
-        // Keep curated static language list until backend /api/languages is active
+      .catch((err) => {
+        if (!isRequestCanceled(err)) {
+          // Keep curated fallback list when backend translation API key isn't configured yet
+        }
       });
+
     return () => {
-      mounted = false;
+      controller.abort();
+      abortControllerRef.current?.abort();
     };
   }, []);
 
   async function handleTranslate() {
+    if (isSubmittingRef.current || loading) {
+      return;
+    }
+
     const trimmed = sourceText.trim();
     if (!trimmed) {
       const msg = 'Please enter some text to translate.';
@@ -90,19 +102,26 @@ export function TranslatorWorkspace({
       return;
     }
 
+    isSubmittingRef.current = true;
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setLoading(true);
     setError(null);
     setCopied(false);
     stop();
 
     try {
-      const response = await translateText({
-        text: trimmed,
-        source_language: sourceLanguage,
-        target_language: targetLanguage,
-      });
+      const result = await translateText(
+        {
+          text: trimmed,
+          source_language: sourceLanguage,
+          target_language: targetLanguage,
+        },
+        controller.signal
+      );
 
-      const result = response.data;
       setTranslatedText(result.translated_text);
       setDetectedLanguage(result.detected_language);
 
@@ -116,16 +135,21 @@ export function TranslatorWorkspace({
 
       showToast('Translation completed.', 'success');
     } catch (err) {
-      const msg = extractApiErrorMessage(err);
-      setError(msg);
-      setTranslatedText('');
-      showToast(msg, 'error');
+      if (!isRequestCanceled(err)) {
+        const msg = extractApiErrorMessage(err);
+        setError(msg);
+        setTranslatedText('');
+        showToast(msg, 'error');
+      }
     } finally {
+      isSubmittingRef.current = false;
       setLoading(false);
     }
   }
 
   function handleSwapLanguages() {
+    if (loading) return;
+
     const effectiveSource =
       sourceLanguage === 'auto' ? detectedLanguage : sourceLanguage;
 
@@ -149,7 +173,10 @@ export function TranslatorWorkspace({
   }
 
   function handleClear() {
+    abortControllerRef.current?.abort();
+    isSubmittingRef.current = false;
     stop();
+    setLoading(false);
     setSourceText('');
     setTranslatedText('');
     setDetectedLanguage(undefined);
