@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FAQ Chatbot — CodeAlpha AI Task 2</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">?</div>
+          <div>
+            <h1>FAQ Chatbot</h1>
+            <p class="subtitle">CodeAlpha Artificial Intelligence Internship — Task 2</p>
+          </div>
+        </div>
+
+        <div class="status-pill" id="status-pill" role="status" aria-live="polite">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="status-text">Checking backend...</span>
+        </div>
+      </header>
+
+      <main class="chat-card">
+        <section class="status-banner" aria-label="Backend connection details">
+          <div>
+            <h2>Backend Connection Status</h2>
+            <p id="status-details" class="muted">
+              Verifying Flask API connectivity...
+            </p>
+          </div>
+          <button type="button" id="retry-btn" class="btn-secondary">
+            Check Connection
+          </button>
+        </section>
+
+        <section class="chat-placeholder" aria-label="Chatbot workspace">
+          <div class="empty-state">
+            <p class="empty-title">Phase 1 Workspace Initialized</p>
+            <p class="empty-copy">
+              The Flask backend and frontend shell are connected. NLP and FAQ
+              matching will be added in Phase 2.
+            </p>
+          </div>
+        </section>
+
+        <form class="chat-input-bar" id="chat-form" novalidate>
+          <label for="question-input" class="sr-only">Ask a question</label>
+          <input
+            type="text"
+            id="question-input"
+            placeholder="FAQ input will be enabled in Phase 2..."
+            disabled
+          />
+          <button type="submit" class="btn-primary" disabled>Send</button>
+        </form>
+      </main>
+    </div>
+
+    <script src="js/script.js"></script>
+  </body>
+</html>
