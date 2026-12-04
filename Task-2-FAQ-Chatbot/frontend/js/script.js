@@ -1,6 +1,20 @@
 (function () {
-  const host = window.location.hostname || "localhost";
-  const API_BASE = `http://${host}:5001/api`;
+  const SESSION_STORAGE_KEY = "codealpha-faq-session-history";
+  const REQUEST_TIMEOUT_MS = 15000;
+
+  function resolveApiBase() {
+    const configured = window.FAQ_CHATBOT_CONFIG?.API_BASE_URL?.trim();
+    if (configured) {
+      return configured.replace(/\/+$/, "");
+    }
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") {
+      return `http://${host}:5001/api`;
+    }
+    return `${window.location.origin}/api`;
+  }
+
+  const API_BASE = resolveApiBase();
 
   const statusDot = document.getElementById("status-dot");
   const statusText = document.getElementById("status-text");
@@ -14,6 +28,7 @@
   const promptsSidebar = document.getElementById("prompts-sidebar");
 
   let isSending = false;
+  let sessionHistory = [];
 
   const STARTER_QUESTIONS = [
     "How long does the CodeAlpha internship last?",
@@ -21,6 +36,25 @@
     "Why does my frontend get a CORS error when calling Flask?",
     "When will I receive my CodeAlpha internship completion certificate?",
   ];
+
+  function loadSessionHistory() {
+    try {
+      const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveSessionHistory() {
+    try {
+      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionHistory));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
 
   function setStatus(state, label) {
     statusDot.classList.remove("online", "offline");
@@ -32,10 +66,14 @@
 
   async function checkBackendHealth() {
     setStatus("pending", "Checking service");
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 5000);
+
     try {
       const response = await fetch(`${API_BASE}/health`, {
         method: "GET",
         headers: { Accept: "application/json" },
+        signal: controller.signal,
       });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
@@ -48,11 +86,13 @@
       setStatus("online", count ? `Ready (${count} FAQs)` : "Ready");
     } catch {
       setStatus("offline", "Backend offline");
+    } finally {
+      window.clearTimeout(timer);
     }
   }
 
   function renderWelcomeState() {
-    chatMessages.innerHTML = "";
+    chatMessages.replaceChildren();
 
     const wrapper = document.createElement("div");
     wrapper.className = "welcome-state";
@@ -95,7 +135,7 @@
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
-  function appendUserMessage(text) {
+  function appendUserMessage(text, persist = true) {
     removeWelcomeState();
     const row = document.createElement("div");
     row.className = "message-row user";
@@ -107,6 +147,11 @@
     row.appendChild(bubble);
     chatMessages.appendChild(row);
     scrollToBottom();
+
+    if (persist) {
+      sessionHistory.push({ role: "user", text });
+      saveSessionHistory();
+    }
   }
 
   function appendTypingIndicator() {
@@ -120,7 +165,9 @@
 
     const dots = document.createElement("div");
     dots.className = "typing-dots";
-    dots.innerHTML = "<span></span><span></span><span></span>";
+    for (let i = 0; i < 3; i += 1) {
+      dots.appendChild(document.createElement("span"));
+    }
 
     bubble.appendChild(dots);
     row.appendChild(bubble);
@@ -135,7 +182,11 @@
     }
   }
 
-  function appendAssistantMessage({ answer, category, similarityScore, isFallback, isError }) {
+  function appendAssistantMessage(
+    { answer, category, similarityScore, isFallback, isError },
+    persist = true
+  ) {
+    removeWelcomeState();
     const row = document.createElement("div");
     row.className = "message-row assistant";
     if (isFallback) row.classList.add("is-fallback");
@@ -148,6 +199,13 @@
 
     const footer = document.createElement("div");
     footer.className = "message-footer";
+
+    if (isFallback && !isError) {
+      const fallbackTag = document.createElement("span");
+      fallbackTag.className = "meta-tag";
+      fallbackTag.textContent = "No close FAQ match";
+      footer.appendChild(fallbackTag);
+    }
 
     if (category) {
       const catTag = document.createElement("span");
@@ -187,6 +245,36 @@
 
     chatMessages.appendChild(row);
     scrollToBottom();
+
+    if (persist) {
+      sessionHistory.push({
+        role: "assistant",
+        answer,
+        category: category || null,
+        similarityScore:
+          typeof similarityScore === "number" ? similarityScore : null,
+        isFallback: Boolean(isFallback),
+        isError: Boolean(isError),
+      });
+      saveSessionHistory();
+    }
+  }
+
+  function restoreSessionConversation() {
+    sessionHistory = loadSessionHistory();
+    if (sessionHistory.length === 0) {
+      renderWelcomeState();
+      return;
+    }
+
+    chatMessages.replaceChildren();
+    sessionHistory.forEach((entry) => {
+      if (entry.role === "user") {
+        appendUserMessage(entry.text, false);
+      } else if (entry.role === "assistant") {
+        appendAssistantMessage(entry, false);
+      }
+    });
   }
 
   function updateComposerState() {
@@ -216,6 +304,12 @@
     appendUserMessage(text);
     appendTypingIndicator();
 
+    const controller = new AbortController();
+    const timer = window.setTimeout(
+      () => controller.abort(),
+      REQUEST_TIMEOUT_MS
+    );
+
     try {
       const response = await fetch(`${API_BASE}/chat`, {
         method: "POST",
@@ -224,6 +318,7 @@
           Accept: "application/json",
         },
         body: JSON.stringify({ message: text }),
+        signal: controller.signal,
       });
 
       const payload = await response.json().catch(() => null);
@@ -243,16 +338,17 @@
         similarityScore: payload.similarity_score,
         isFallback: Boolean(payload.fallback),
       });
-    } catch {
+    } catch (error) {
       removeTypingIndicator();
+      const timedOut = error instanceof DOMException && error.name === "AbortError";
       appendAssistantMessage({
-        answer:
-          "Cannot reach the Flask backend at " +
-          API_BASE +
-          ". Start the backend server and try again.",
+        answer: timedOut
+          ? "The request timed out while waiting for the server. Please try again."
+          : `Cannot reach the Flask backend at ${API_BASE}. Start the backend server and try again.`,
         isError: true,
       });
     } finally {
+      window.clearTimeout(timer);
       isSending = false;
       updateComposerState();
       messageInput.focus();
@@ -274,6 +370,8 @@
   });
 
   clearChatBtn.addEventListener("click", () => {
+    sessionHistory = [];
+    saveSessionHistory();
     renderWelcomeState();
     messageInput.focus();
   });
@@ -291,7 +389,7 @@
   });
 
   document.addEventListener("DOMContentLoaded", () => {
-    renderWelcomeState();
+    restoreSessionConversation();
     updateComposerState();
     checkBackendHealth();
   });
