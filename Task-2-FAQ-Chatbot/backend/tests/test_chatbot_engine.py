@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 from nlp.chatbot_engine import DEFAULT_FALLBACK_MESSAGE, FAQChatbotEngine
 
 
@@ -83,3 +85,19 @@ def test_faq_with_multiple_alternate_questions_picks_parent_faq():
     assert result["faq_id"] == "faq-custom-1"
     assert "requirements.txt" in result["answer"]
     assert len(result["top_matches"]) == 1
+
+
+def test_evaluation_dataset_top_1_accuracy():
+    eval_path = Path(__file__).resolve().parent / "eval_dataset.json"
+    eval_cases = json.loads(eval_path.read_text(encoding="utf-8"))
+
+    engine = FAQChatbotEngine(similarity_threshold=0.32)
+    correct = 0
+    for case in eval_cases:
+        result = engine.match(case["query"])
+        if result["matched"] and result["faq_id"] == case["expected_faq_id"]:
+            correct += 1
+
+    accuracy = correct / len(eval_cases)
+    assert len(eval_cases) == 15
+    assert accuracy >= 0.85

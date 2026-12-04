@@ -1,0 +1,62 @@
+[
+  {
+    "query": "How many weeks does the CodeAlpha AI internship run?",
+    "expected_faq_id": "faq-002"
+  },
+  {
+    "query": "Can I do this internship remotely from home?",
+    "expected_faq_id": "faq-003"
+  },
+  {
+    "query": "Where do I submit my finished CodeAlpha projects?",
+    "expected_faq_id": "faq-011"
+  },
+  {
+    "query": "Do I have to upload a 2 minute demo video on LinkedIn?",
+    "expected_faq_id": "faq-012"
+  },
+  {
+    "query": "What sections belong in my project README.md?",
+    "expected_faq_id": "faq-014"
+  },
+  {
+    "query": "Is live deployment on Vercel or Render mandatory?",
+    "expected_faq_id": "faq-015"
+  },
+  {
+    "query": "How do I activate a Python virtual environment on Ubuntu?",
+    "expected_faq_id": "faq-022"
+  },
+  {
+    "query": "How do I fix CORS blocked errors between frontend and Flask?",
+    "expected_faq_id": "faq-023"
+  },
+  {
+    "query": "What endpoint checks if my Flask backend is alive?",
+    "expected_faq_id": "faq-024"
+  },
+  {
+    "query": "How do I run pytest inside my backend venv?",
+    "expected_faq_id": "faq-025"
+  },
+  {
+    "query": "How do I download llama3.2:3b using Ollama?",
+    "expected_faq_id": "faq-027"
+  },
+  {
+    "query": "Why does Git ask for a Personal Access Token instead of password?",
+    "expected_faq_id": "faq-032"
+  },
+  {
+    "query": "Which folders should be excluded in .gitignore?",
+    "expected_faq_id": "faq-034"
+  },
+  {
+    "query": "Why should Flask debug mode be turned off in production?",
+    "expected_faq_id": "faq-041"
+  },
+  {
+    "query": "How do I contact the CodeAlpha support team?",
+    "expected_faq_id": "faq-048"
+  }
+]

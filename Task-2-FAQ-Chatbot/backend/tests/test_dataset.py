@@ -87,3 +87,19 @@ def test_validator_rejects_invalid_types():
     ]
     with pytest.raises(DatasetValidationError, match="non-empty list"):
         validate_faq_records(records, min_count=1)
+
+
+def test_loader_rejects_malformed_json_file(tmp_path):
+    bad_file = tmp_path / "malformed.json"
+    bad_file.write_text("{not valid json", encoding="utf-8")
+
+    with pytest.raises(DatasetValidationError, match="Invalid JSON"):
+        load_faqs_json(bad_file)
+
+
+def test_loader_rejects_non_array_root(tmp_path):
+    obj_file = tmp_path / "object.json"
+    obj_file.write_text('{"id": "faq-1"}', encoding="utf-8")
+
+    with pytest.raises(DatasetValidationError, match="JSON array"):
+        load_faqs_json(obj_file)
