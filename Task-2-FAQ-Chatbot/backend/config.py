@@ -1,7 +1,10 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
+
+_BASE_DIR = Path(__file__).resolve().parent
 
 
 class Config:
@@ -21,3 +24,8 @@ class Config:
         for origin in _raw_origins.split(",")
         if origin.strip()
     ]
+
+    FAQ_DATASET_PATH: str = os.getenv(
+        "FAQ_DATASET_PATH", str(_BASE_DIR / "dataset" / "faqs.json")
+    )
+    SIMILARITY_THRESHOLD: float = float(os.getenv("SIMILARITY_THRESHOLD", "0.32"))
