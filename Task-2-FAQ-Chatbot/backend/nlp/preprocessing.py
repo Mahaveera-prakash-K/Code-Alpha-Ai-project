@@ -124,7 +124,9 @@ class TextPreprocessor:
         else:
             raw_stops = set(_FALLBACK_STOPWORDS)
 
-        self._stopwords: frozenset[str] = frozenset(raw_stops - PRESERVED_WORDS)
+        self._stopwords: frozenset[str] = frozenset(
+            (raw_stops | {"tell", "please", "kindly"}) - PRESERVED_WORDS
+        )
         self._lemmatizer: Optional[WordNetLemmatizer] = (
             WordNetLemmatizer() if self._has_wordnet else None
         )

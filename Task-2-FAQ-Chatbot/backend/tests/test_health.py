@@ -14,7 +14,9 @@ def test_health_endpoint_returns_200():
     assert payload["message"] == "FAQ Chatbot backend running"
     assert payload["data"]["status"] == "ok"
     assert payload["data"]["service"] == "FAQ Chatbot Backend"
-    assert payload["data"]["version"] == "0.1.0"
+    assert payload["data"]["version"] == "0.2.0"
+    assert payload["data"]["engine_ready"] is True
+    assert payload["data"]["faq_count"] >= 50
 
 
 def test_unknown_route_returns_404_json():

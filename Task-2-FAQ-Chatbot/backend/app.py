@@ -1,14 +1,26 @@
+import logging
 from flask import Flask
 from flask_cors import CORS
 from config import Config
-from routes import health_bp
+from nlp.chatbot_engine import FAQChatbotEngine
+from routes import chat_bp, health_bp
 from utils.responses import error_response
+
+
+def configure_logging(app: Flask) -> None:
+    """Configure application logging without leaking secrets."""
+    level = logging.DEBUG if app.config.get("DEBUG") else logging.INFO
+    logging.basicConfig(
+        level=level,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    )
 
 
 def create_app(config_class: type[Config] = Config) -> Flask:
     """Application factory for Task 2 FAQ Chatbot Flask backend."""
     app = Flask(__name__)
     app.config.from_object(config_class)
+    configure_logging(app)
 
     CORS(
         app,
@@ -16,7 +28,18 @@ def create_app(config_class: type[Config] = Config) -> Flask:
         supports_credentials=True,
     )
 
+    engine = FAQChatbotEngine(
+        dataset_path=app.config.get("FAQ_DATASET_PATH"),
+        similarity_threshold=app.config.get("SIMILARITY_THRESHOLD"),
+    )
+    app.extensions["chatbot_engine"] = engine
+
     app.register_blueprint(health_bp)
+    app.register_blueprint(chat_bp)
+
+    @app.errorhandler(400)
+    def bad_request(_error):
+        return error_response("Bad request", status_code=400)
 
     @app.errorhandler(404)
     def not_found(_error):
@@ -25,6 +48,14 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     @app.errorhandler(405)
     def method_not_allowed(_error):
         return error_response("Method not allowed", status_code=405)
+
+    @app.errorhandler(413)
+    def payload_too_large(_error):
+        return error_response("Request payload is too large", status_code=413)
+
+    @app.errorhandler(415)
+    def unsupported_media_type(_error):
+        return error_response("Unsupported media type", status_code=415)
 
     @app.errorhandler(500)
     def internal_error(_error):
