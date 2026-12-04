@@ -7,14 +7,16 @@ health_bp = Blueprint("health", __name__, url_prefix="/api")
 
 @health_bp.route("/health", methods=["GET"])
 def health_check():
-    """Health check endpoint verifying backend and configuration status."""
+    """Health check endpoint verifying backend and Ollama status."""
     translation_service = TranslationService()
+    ollama_status = translation_service.check_health()
     return success_response(
         data={
             "status": "ok",
             "service": "LinguaAI Backend",
-            "version": "0.1.0",
-            "translation_api_configured": translation_service.is_configured(),
+            "version": "0.2.0",
+            "provider": "ollama",
+            **ollama_status,
         },
         message="LinguaAI backend running",
     )

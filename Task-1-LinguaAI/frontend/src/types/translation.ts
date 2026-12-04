@@ -8,7 +8,11 @@ export interface HealthStatus {
   status: string;
   service: string;
   version: string;
-  translation_api_configured: boolean;
+  provider?: string;
+  model?: string;
+  ollama_url?: string;
+  ollama_reachable?: boolean;
+  model_available?: boolean;
 }
 
 export interface Language {
@@ -36,6 +40,7 @@ export interface TranslateResponse {
   source_language: string;
   target_language: string;
   detected_language?: string;
+  model?: string;
   character_count?: number;
 }
 
@@ -47,6 +52,7 @@ export interface TranslateApiResponse {
   source_language: string;
   target_language: string;
   detected_language?: string;
+  model?: string;
   data: TranslateResponse;
 }
 

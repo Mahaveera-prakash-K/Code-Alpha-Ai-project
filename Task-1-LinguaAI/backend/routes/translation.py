@@ -5,7 +5,7 @@ from services.translation_service import (
     TranslationServiceError,
 )
 from utils.responses import error_response
-from utils.validators import is_valid_language_code, validate_translate_payload
+from utils.validators import validate_translate_payload
 
 logger = logging.getLogger(__name__)
 
@@ -14,20 +14,9 @@ translation_bp = Blueprint("translation", __name__, url_prefix="/api")
 
 @translation_bp.route("/languages", methods=["GET"])
 def list_languages():
-    """Retrieve supported languages from Google Cloud Translation API."""
-    target = request.args.get("target", "en").strip() or "en"
-    if not is_valid_language_code(target, allow_auto=False):
-        return error_response(
-            f"Invalid target display language code: '{target}'.",
-            status_code=400,
-        )
-
+    """Return supported languages for multilingual translation."""
     service = TranslationService()
-    try:
-        languages = service.get_supported_languages(target=target)
-    except TranslationServiceError as exc:
-        return error_response(exc.message, status_code=exc.status_code)
-
+    languages = service.get_supported_languages()
     return (
         jsonify(
             {
@@ -43,7 +32,7 @@ def list_languages():
 
 @translation_bp.route("/translate", methods=["POST"])
 def translate_text():
-    """Translate text using Google Cloud Translation API."""
+    """Translate text using the configured Ollama model."""
     if not request.is_json:
         return error_response(
             "Content-Type must be application/json.",
@@ -72,10 +61,11 @@ def translate_text():
         return error_response(exc.message, status_code=exc.status_code)
 
     logger.info(
-        "Translated %s chars from source=%s to target=%s",
+        "Translated %s chars from source=%s to target=%s using model=%s",
         result["character_count"],
         result["source_language"],
         result["target_language"],
+        result["model"],
     )
 
     response_body = {
@@ -85,9 +75,7 @@ def translate_text():
         "translated_text": result["translated_text"],
         "source_language": result["source_language"],
         "target_language": result["target_language"],
+        "model": result["model"],
         "data": result,
     }
-    if "detected_language" in result:
-        response_body["detected_language"] = result["detected_language"]
-
     return jsonify(response_body), 200

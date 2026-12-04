@@ -71,6 +71,7 @@ export async function translateText(
       payload.target_language,
     detected_language:
       body.detected_language ?? body.data?.detected_language,
+    model: body.model ?? body.data?.model,
     character_count: body.data?.character_count ?? payload.text.length,
   };
 }

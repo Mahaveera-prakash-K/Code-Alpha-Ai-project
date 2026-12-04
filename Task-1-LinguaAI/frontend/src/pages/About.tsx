@@ -24,9 +24,9 @@ const STACK_ITEMS = [
   },
   {
     icon: Globe2,
-    title: 'Google Cloud Translation API',
+    title: 'Local Ollama (llama3.2:3b)',
     description:
-      'Powered by Google Cloud Translation v2 for high-accuracy multilingual translation and language detection.',
+      'Powered by local Ollama LLM inference via /api/chat for private, zero-cost multilingual translation without API keys.',
   },
   {
     icon: Cpu,
@@ -46,13 +46,13 @@ export function About() {
           About LinguaAI
         </span>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-          Intelligent, accessible language translation
+          Intelligent, private AI language translation
         </h1>
         <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 dark:text-slate-400">
           LinguaAI is a full-stack AI language translation platform designed for
-          clarity, speed, and accessibility. It pairs a responsive React &amp;
-          TypeScript workspace with a modular Python Flask API connected to the
-          Google Cloud Translation engine.
+          clarity, speed, and privacy. It pairs a responsive React &amp;
+          TypeScript workspace with a modular Python Flask API connected to
+          local Ollama running the Llama 3.2 3B model.
         </p>
 
         {/* Live Backend Status */}
@@ -63,7 +63,7 @@ export function About() {
           {loading ? (
             <div className="mt-2 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
               <Loader2 className="h-4 w-4 animate-spin text-indigo-600 dark:text-indigo-400" />
-              <span>Checking backend health...</span>
+              <span>Checking backend &amp; Ollama health...</span>
             </div>
           ) : error ? (
             <div className="mt-2 flex items-center gap-2 text-sm text-amber-700 dark:text-amber-400">
@@ -76,11 +76,16 @@ export function About() {
                 <CheckCircle2 className="h-4 w-4" />
                 {health.service} v{health.version} ({health.status})
               </span>
+              <span className="text-slate-600 dark:text-slate-300">
+                Model: <strong className="font-semibold">{health.model || 'llama3.2:3b'}</strong>
+              </span>
               <span className="text-slate-500 dark:text-slate-400">
-                Translation API:{' '}
-                {health.translation_api_configured
-                  ? 'Configured'
-                  : 'Pending API Key'}
+                Ollama:{' '}
+                {health.ollama_reachable
+                  ? health.model_available
+                    ? 'Connected & Model Ready'
+                    : 'Connected (Model not pulled)'
+                  : 'Offline'}
               </span>
             </div>
           ) : null}

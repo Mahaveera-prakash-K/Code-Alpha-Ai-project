@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeftRight, AlertCircle, Clock, Sparkles } from 'lucide-react';
+import { ArrowLeftRight, AlertCircle, Clock, Cpu, Sparkles } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import {
   getLanguageName,
   POPULAR_TARGET_LANGUAGES,
   SUPPORTED_LANGUAGES,
 } from '../data/languages';
+import { useHealthCheck } from '../hooks/useHealthCheck';
 import { useSpeech } from '../hooks/useSpeech';
 import { useToast } from '../hooks/useToast';
 import { extractApiErrorMessage, isRequestCanceled } from '../services/api';
@@ -79,7 +80,15 @@ export function TranslatorWorkspace({
   const abortControllerRef = useRef<AbortController | null>(null);
 
   const { showToast } = useToast();
+  const { health } = useHealthCheck();
   const { speak, stop, speakingTarget, isSupported: speechSupported } = useSpeech();
+  const [activeModel, setActiveModel] = useState<string>('llama3.2:3b');
+
+  useEffect(() => {
+    if (health?.model) {
+      setActiveModel(health.model);
+    }
+  }, [health]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -207,6 +216,9 @@ export function TranslatorWorkspace({
 
       setTranslatedText(result.translated_text);
       setDetectedLanguage(result.detected_language);
+      if (result.model) {
+        setActiveModel(result.model);
+      }
 
       const resolvedSource = result.source_language || sourceLanguage;
       const resolvedTarget = result.target_language || targetLanguage;
@@ -440,21 +452,27 @@ export function TranslatorWorkspace({
 
       {/* Primary action bar */}
       <div className="mt-5 flex flex-col items-center justify-between gap-3 sm:flex-row">
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          Shortcuts:{' '}
-          <kbd className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">
-            Ctrl+Enter
-          </kbd>{' '}
-          translate ·{' '}
-          <kbd className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">
-            Ctrl+Shift+S
-          </kbd>{' '}
-          swap ·{' '}
-          <kbd className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">
-            Ctrl+Shift+X
-          </kbd>{' '}
-          clear
-        </p>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50/80 px-2.5 py-0.5 font-medium text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300">
+            <Cpu className="h-3 w-3" />
+            Model: {activeModel}
+          </span>
+          <span>
+            Shortcuts:{' '}
+            <kbd className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">
+              Ctrl+Enter
+            </kbd>{' '}
+            translate ·{' '}
+            <kbd className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">
+              Ctrl+Shift+S
+            </kbd>{' '}
+            swap ·{' '}
+            <kbd className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">
+              Ctrl+Shift+X
+            </kbd>{' '}
+            clear
+          </span>
+        </div>
 
         <button
           type="button"

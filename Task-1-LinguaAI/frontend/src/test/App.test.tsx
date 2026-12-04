@@ -20,8 +20,11 @@ describe('LinguaAI Frontend Application', () => {
       data: {
         status: 'ok',
         service: 'LinguaAI Backend',
-        version: '0.1.0',
-        translation_api_configured: true,
+        version: '0.2.0',
+        provider: 'ollama',
+        model: 'llama3.2:3b',
+        ollama_reachable: true,
+        model_available: true,
       },
     });
 
@@ -261,17 +264,19 @@ describe('LinguaAI Frontend Application', () => {
   it('displays error notifications when translation request fails', async () => {
     const user = userEvent.setup();
     mockedService.translateText.mockRejectedValue(
-      new Error('Google Translation API key is not configured.')
+      new Error('Unable to connect to local Ollama service.')
     );
 
     render(<App />);
+
+    expect(screen.getByText(/model: llama3\.2:3b/i)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/^source text$/i), 'Test error');
     await user.click(screen.getByRole('button', { name: /^translate$/i }));
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent(
-        'Google Translation API key is not configured.'
+        'Unable to connect to local Ollama service.'
       );
     });
   });
