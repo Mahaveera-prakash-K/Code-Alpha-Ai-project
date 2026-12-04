@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: codealpha-faq-chatbot-api
+    runtime: python
+    rootDir: Task-2-FAQ-Chatbot/backend
+    buildCommand: pip install -r requirements.txt && python -c "import nltk; nltk.download('punkt_tab', quiet=True); nltk.download('stopwords', quiet=True); nltk.download('wordnet', quiet=True)"
+    startCommand: gunicorn --config gunicorn.conf.py app:app
+    healthCheckPath: /api/health
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: SIMILARITY_THRESHOLD
+        value: "0.32"
+      - key: MAX_MESSAGE_LENGTH
+        value: "500"
+      - key: CORS_ORIGINS
+        sync: false
