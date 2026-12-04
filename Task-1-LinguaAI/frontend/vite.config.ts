@@ -19,11 +19,20 @@ export default defineConfig({
     minify: 'esbuild',
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
-          http: ['axios'],
-          icons: ['lucide-react'],
-        },
+        manualChunks(id) {
+           if (id.includes('node_modules')) {
+              if (/node_modules\/(react|react-dom|react-router-dom)\//.test(id)) {
+                  return 'vendor';
+               }
+               if (id.includes('node_modules/axios/')) {
+                  return 'http';
+               }
+
+               if (id.includes('node_modules/lucide-react/')) {
+                  return 'icons';
+               }
+             }
+          }
       },
     },
   },
