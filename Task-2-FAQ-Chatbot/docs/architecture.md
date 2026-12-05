@@ -1,26 +1,20 @@
-# FAQ Chatbot Architecture
+# FAQ Desk Architecture
 
-The **CodeAlpha Intern Desk** FAQ Chatbot uses a decoupled client-server architecture: a static HTML5/CSS3/Vanilla JS frontend communicating over HTTP/JSON with a Python Flask REST API powered by an NLTK + Scikit-learn TF-IDF matching engine.
+**FAQ Desk** is a dual-mode local AI chatbot combining deterministic **TF-IDF FAQ retrieval** with **local Ollama LLM (`llama3.2:3b`)** inference and session-isolated conversation memory.
 
 ## System Flow
 
 ```mermaid
 flowchart TD
-    User["User Browser (HTML5 / CSS3 / Vanilla JS)"] -->|"GET /api/health or POST /api/chat"| API["Flask REST API (Gunicorn / CORS)"]
-    API -->|"Validate JSON, length, content-type"| Validator["Payload Validator (utils/validators.py)"]
-    Validator -->|"Normalized question"| Engine["FAQChatbotEngine (nlp/chatbot_engine.py)"]
-    Engine -->|"Normalize, tokenize, lemmatize"| Preprocessor["TextPreprocessor (NLTK)"]
-    Dataset["FAQ Knowledge Base (dataset/faqs.json)"] -->|"Validated & vectorized at startup"| Engine
-    Engine -->|"Cosine similarity >= threshold (0.32)"| Match["Return Matched FAQ + Score"]
-    Engine -->|"Cosine similarity < threshold"| Fallback["Return Safe Fallback Message"]
-    Match --> API
-    Fallback --> API
-    API -->|"Structured JSON Response"| User
+    User["User Browser (HTML5 / CSS3 / Vanilla JS)"] -->|"GET /api/health, POST /api/chat, POST /api/chat/reset"| API["Flask REST API (CORS + Rate Limiter)"]
+    API -->|"Validate JSON, length, session_id"| Validator["Payload Validator (utils/validators.py)"]
+    Validator -->|"Message + session_id"| Conv["ConversationService (Session-Isolated History)"]
+    Conv -->|"Preprocess & vectorize query"| Retriever["FAQRetriever (NLTK + TF-IDF + Cosine Similarity)"]
+    Dataset["FAQ Knowledge Base (dataset/faqs.json)"] -->|"52 FAQs / 156 variants"| Retriever
+    Retriever -->|"Score >= 0.32 -> FAQ Mode"| PromptFAQ["Grounded FAQ System Prompt + History"]
+    Retriever -->|"Score < 0.32 -> General AI Mode"| PromptGen["General AI System Prompt + History"]
+    PromptFAQ -->|"POST /api/chat (stream=false)"| Ollama["Local Ollama (llama3.2:3b @ localhost:11434)"]
+    PromptGen -->|"POST /api/chat (stream=false)"| Ollama
+    Ollama -->|"Generated answer"| Conv
+    Conv -->|"Save turn in session & return JSON"| User
 ```
-
-## Request Lifecycle
-
-1. **Startup:** `create_app()` loads `dataset/faqs.json`, validates all 52 FAQ records (`utils/dataset_validator.py`), preprocesses all 156 question variants, and fits a `TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)`.
-2. **Query:** The frontend sends `POST /api/chat` with `{"message": "..."}` via the Fetch API.
-3. **Validation:** `routes/chat.py` verifies `application/json`, parses JSON safely, and enforces a 500-character limit.
-4. **Matching:** `FAQChatbotEngine.match()` preprocesses the user query, transforms it with the fitted TF-IDF vectorizer, computes cosine similarity against all indexed variants, and returns either the highest-scoring FAQ (with category, ID, and similarity score) or a safe fallback response.

@@ -1,40 +1,40 @@
-# CodeAlpha Intern Desk — FAQ Chatbot (Task 2)
+# FAQ Desk — Local AI-Powered Conversational Chatbot
 
-**CodeAlpha Artificial Intelligence Internship — Task 2: Chatbot for FAQs**
-
----
-
-## 1. Project Overview
-
-**CodeAlpha Intern Desk** is an AI-powered FAQ Chatbot designed to answer common questions about the CodeAlpha Artificial Intelligence Internship, project submissions, Python/Flask/React setup, Git/GitHub workflows, security best practices, and certificates. It uses an **NLTK** preprocessing pipeline paired with **Scikit-learn TF-IDF** vectorization and **cosine similarity** matching behind a modular Flask REST API and a responsive HTML5/CSS3/Vanilla JS interface.
+**CodeAlpha Artificial Intelligence Internship — Task 2**
 
 ---
 
-## 2. Main Features
+## 1. Project Introduction
 
-- **52-Entry Validated FAQ Knowledge Base:** Organized across 6 categories with 156 total question variants (`question` + `alternate_questions`).
-- **Deterministic NLP Preprocessing:** Unicode normalization, contraction expansion, tokenization, punctuation stripping, negation-preserving stopword filtering, and WordNet lemmatization.
-- **TF-IDF + Cosine Similarity Matching:** Ranks candidate FAQs across all question variations and returns the best match when `similarity_score >= 0.32`, or a safe fallback message otherwise.
-- **Responsive Chat Interface:** Two-pane desktop reference desk and mobile topics drawer, welcome screen with starter questions, `Enter` to send / `Shift+Enter` for newline, typing indicator, **Copy answer**, **Clear chat**, and `sessionStorage` conversation persistence.
-- **Accessible & Motion-Aware:** Semantic landmarks, `aria-live` regions, visible `:focus-visible` outlines, and `prefers-reduced-motion` support.
-- **Safe Error Handling & CORS:** Input validation, 500-character message limit, 64 KB payload limit, restricted CORS origins, and zero `innerHTML` usage.
+**FAQ Desk** is a local AI-powered conversational chatbot built with **Python 3.12**, **Flask**, **NLTK**, **Scikit-learn**, **Ollama (`llama3.2:3b`)**, and a responsive **HTML5 / CSS3 / Vanilla JS** frontend. It combines deterministic **TF-IDF + cosine similarity** FAQ retrieval with **local LLM** generation, supporting both grounded FAQ answers and general technical Q&A with session-isolated conversation memory.
+
+---
+
+## 2. Features
+
+- **Dual Response Modes:**
+  - **FAQ Mode:** Retrieves matching FAQ records from `backend/dataset/faqs.json` and grounds the local LLM response strictly in verified FAQ content (returning `matched_faq_id` and `category`).
+  - **General AI Mode:** Answers programming, technical, and educational questions using local Ollama (`llama3.2:3b`) without claiming live internet access.
+- **52-Entry Validated FAQ Knowledge Base:** 6 categories, 156 question variants, and tag metadata.
+- **Session-Isolated Conversation Memory:** Supports follow-up questions with bounded per-session history (`10` messages) and `POST /api/chat/reset`.
+- **Responsive UI (`FAQ Desk`):** Welcome screen, suggested prompts, `Enter` to send / `Shift+Enter` for newline, typing indicator, **FAQ Mode / General AI Mode** badges, timestamps, **Copy answer**, **Clear chat**, and mobile `Topics` drawer.
+- **Security & Reliability:** Input validation, 500-char limit, 64 KB payload limit, sliding-window rate limiting (`60 req/min`), restricted CORS, safe DOM rendering (no `innerHTML`), and prompt-injection resistance.
 
 ---
 
 ## 3. Technology Stack
 
-- **Backend:** Python 3.12, Flask 3.1, Flask-CORS, Python-dotenv, Gunicorn
-- **NLP & Matching:** NLTK 3.10, Scikit-learn 1.9 (`TfidfVectorizer`, `cosine_similarity`), NumPy
-- **Frontend:** HTML5, CSS3, Vanilla JavaScript (ES6+)
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript (ES6+), Fetch API
+- **Backend:** Python 3.12, Flask 3.1, Flask-CORS, Requests, Python-dotenv, Gunicorn
+- **Local AI:** Ollama (`llama3.2:3b` primary, `qwen2.5:1.5b` alternative)
+- **NLP & Retrieval:** NLTK 3.10, Scikit-learn 1.9 (`TfidfVectorizer`, `cosine_similarity`), NumPy
 - **Testing:** Pytest 9.2
 
 ---
 
-## 4. Architecture Explanation
+## 4. Architecture
 
-The frontend (`frontend/`) communicates with the Flask REST API (`backend/`) using the browser Fetch API. At startup, Flask loads and validates `backend/dataset/faqs.json`, preprocesses every primary and alternate question with `TextPreprocessor`, and fits a `TfidfVectorizer`. Incoming `POST /api/chat` requests are validated, transformed with the fitted vectorizer, scored via cosine similarity, and returned as structured JSON.
-
-See [docs/architecture.md](./docs/architecture.md) for the Mermaid architecture diagram and request lifecycle.
+See [docs/architecture.md](./docs/architecture.md) for the Mermaid architecture diagram showing the request pipeline across `ConversationService`, `FAQRetriever`, and `AIService` (Ollama `/api/chat`).
 
 ---
 
@@ -48,23 +48,34 @@ Task-2-FAQ-Chatbot/
 │   ├── nlp/
 │   │   ├── __init__.py
 │   │   ├── chatbot_engine.py
-│   │   └── preprocessing.py
+│   │   ├── preprocessing.py
+│   │   └── retrieval.py
 │   ├── routes/
 │   │   ├── __init__.py
 │   │   ├── chat.py
 │   │   └── health.py
-│   ├── tests/
+│   ├── services/
 │   │   ├── __init__.py
+│   │   ├── ai_service.py
+│   │   ├── conversation_service.py
+│   │   └── faq_service.py
+│   ├── tests/
+│   │   ├── conftest.py
 │   │   ├── eval_dataset.json
+│   │   ├── test_ai_service.py
 │   │   ├── test_chat.py
 │   │   ├── test_chatbot_engine.py
+│   │   ├── test_conversation.py
 │   │   ├── test_dataset.py
+│   │   ├── test_faq_service.py
 │   │   ├── test_frontend_qa.py
 │   │   ├── test_health.py
-│   │   └── test_preprocessing.py
+│   │   ├── test_preprocessing.py
+│   │   └── test_retrieval.py
 │   ├── utils/
 │   │   ├── __init__.py
 │   │   ├── dataset_validator.py
+│   │   ├── rate_limiter.py
 │   │   ├── responses.py
 │   │   └── validators.py
 │   ├── .env.example
@@ -74,8 +85,10 @@ Task-2-FAQ-Chatbot/
 │   ├── gunicorn.conf.py
 │   └── requirements.txt
 ├── docs/
+│   ├── screenshots/
 │   └── architecture.md
 ├── frontend/
+│   ├── assets/
 │   ├── css/
 │   │   └── style.css
 │   ├── js/
@@ -90,15 +103,11 @@ Task-2-FAQ-Chatbot/
 
 ---
 
-## 6. Installation Requirements
+## 6. Python Installation
 
-- **Python** 3.11 or 3.12 (`python3`, `python3-venv`, `pip`)
-- **Modern web browser** (Chrome, Firefox, Edge, or Safari)
-- **Node.js** (optional, used only for JS syntax checks in QA tests)
+Requires **Python 3.11+** (verified on **Python 3.12.3**).
 
----
-
-## 7. Python Virtual Environment Setup
+## 7. Virtual Environment
 
 ```bash
 cd Task-2-FAQ-Chatbot/backend
@@ -106,19 +115,13 @@ python3 -m venv venv
 source venv/bin/activate
 ```
 
----
-
-## 8. Dependency Installation
+## 8. Backend Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
-
 ## 9. NLTK Resource Setup
-
-Download the required NLTK corpora (`punkt_tab`, `stopwords`, `wordnet`) into `venv/nltk_data` (or your user NLTK data directory):
 
 ```bash
 mkdir -p venv/nltk_data
@@ -127,156 +130,117 @@ python -c "import nltk; d='venv/nltk_data'; [nltk.download(p, download_dir=d, qu
 chmod -R go-w venv/nltk_data
 ```
 
-*(Note: `TextPreprocessor` also includes deterministic fallbacks if an offline environment lacks NLTK corpora.)*
+## 10. Ollama Installation
 
----
-
-## 10. Backend Startup Instructions
-
-Copy `.env.example` to `.env` if you want to customize settings:
 ```bash
-cp .env.example .env
+curl -fsSL https://ollama.com/install.sh | sh
+ollama serve
 ```
 
-Start the Flask development server (port `5001`):
+## 11. Ollama Model Download
+
+```bash
+ollama pull llama3.2:3b
+ollama list
+```
+*(Alternative lightweight model: `ollama pull qwen2.5:1.5b` and set `OLLAMA_MODEL=qwen2.5:1.5b`.)*
+
+## 12. Environment Variables
+
+Copy `backend/.env.example` to `backend/.env`:
+```env
+FLASK_ENV=development
+FLASK_DEBUG=1
+PORT=5000
+CORS_ORIGINS=http://localhost:5500,http://127.0.0.1:5500
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL=llama3.2:3b
+OLLAMA_TIMEOUT=120
+SIMILARITY_THRESHOLD=0.32
+MAX_MESSAGE_LENGTH=500
+```
+
+## 13. Backend Startup
+
 ```bash
 cd Task-2-FAQ-Chatbot/backend
 source venv/bin/activate
 python app.py
 ```
+Backend runs at `http://127.0.0.1:5000`.
 
-For production with Gunicorn:
-```bash
-gunicorn --config gunicorn.conf.py app:app
-```
-
----
-
-## 11. Frontend Startup Instructions
-
-Serve the static frontend over HTTP (port `5500` matches the default `CORS_ORIGINS` in `backend/config.py`):
+## 14. Frontend Startup
 
 ```bash
 cd Task-2-FAQ-Chatbot/frontend
 python3 -m http.server 5500
 ```
+Open `http://localhost:5500`.
 
-Open `http://localhost:5500` in your browser.
+## 15. API Endpoints
 
----
+- `GET /api/health` — Returns `application`, `status`, `version`, `faq_count`, `ollama_reachable`, `model`, `model_available`.
+- `POST /api/chat` — Accepts `{"message": "...", "session_id": "..."}`, returns `answer`, `response_mode` (`"faq"` or `"general"`), `matched_faq_id`, `category`, `model`, `session_id`.
+- `POST /api/chat/reset` — Accepts `{"session_id": "..."}`, clears only that session's conversation history.
 
-## 12. API Endpoint Documentation
-
-### `GET /api/health`
-Returns service health, FAQ count, and engine readiness.
-
-### `POST /api/chat`
-Matches a user question against the FAQ knowledge base.
-- **Content-Type:** `application/json`
-- **Validation:** `message` must be a non-empty string (`<= 500` characters).
-- **Status Codes:** `200 OK`, `400 Bad Request`, `413 Payload Too Large`, `415 Unsupported Media Type`, `500 Internal Server Error`, `503 Service Unavailable`.
-
----
-
-## 13. Example Request and Response
+## 16. Example Request and Response
 
 **Request:**
 ```bash
-curl -X POST http://127.0.0.1:5001/api/chat \
+curl -X POST http://127.0.0.1:5000/api/chat \
   -H "Content-Type: application/json" \
-  -d '{"message": "How can I contact support?"}'
+  -d '{"message": "What is machine learning?", "session_id": "example-session"}'
 ```
 
-**Matched Response (`200 OK`):**
+**Response (`200 OK`):**
 ```json
 {
   "success": true,
-  "matched": true,
-  "fallback": false,
-  "faq_id": "faq-048",
-  "category": "Support & Certificates",
-  "matched_question": "How can I contact CodeAlpha support if I have an issue?",
-  "similarity_score": 1.0,
-  "answer": "Use the official CodeAlpha support email or community channel listed in your onboarding email, and include your registered name and intern ID.",
-  "top_matches": [
-    {
-      "faq_id": "faq-048",
-      "category": "Support & Certificates",
-      "question": "How can I contact CodeAlpha support if I have an issue?",
-      "matched_variant": "How can I contact CodeAlpha support if I have an issue?",
-      "similarity_score": 1.0
-    }
-  ]
+  "answer": "Machine learning is a type of artificial intelligence that enables computers to learn from data without being explicitly programmed.",
+  "response_mode": "general",
+  "matched_faq_id": null,
+  "category": null,
+  "similarity_score": null,
+  "model": "llama3.2:3b",
+  "session_id": "example-session"
 }
 ```
 
-**Fallback Response (`200 OK`, `fallback: true`):**
-```json
-{
-  "success": true,
-  "matched": false,
-  "fallback": true,
-  "answer": "I couldn't find a closely matching FAQ for that question. Try rephrasing with keywords about the CodeAlpha internship, task submissions, technical setup, Git/GitHub, security, or certificates.",
-  "top_matches": []
-}
-```
+## 17. FAQ Mode
 
----
+When `FAQRetriever` finds a match with cosine similarity `>= 0.32` (after OOV vocabulary coverage scaling), `ConversationService` routes to **FAQ Mode**, injecting the retrieved FAQ (`id`, `category`, `question`, `answer`) into the internal system prompt so `llama3.2:3b` answers naturally without inventing facts.
 
-## 14. Test Instructions
+## 18. General AI Mode
 
-Run the full Pytest suite (36 tests across API, matching engine, preprocessing, dataset validation, health, and frontend QA):
+When no FAQ meets the similarity threshold, `ConversationService` routes to **General AI Mode**, using `llama3.2:3b` for programming/technical explanations while acknowledging uncertainty and never claiming live web access.
+
+## 19. Conversation Memory
+
+`ConversationService` maintains an in-memory `OrderedDict` keyed by `session_id` (capped at `10` messages per session and `200` sessions). Sessions are strictly isolated and non-persistent across server restarts.
+
+## 20. Testing
 
 ```bash
 cd Task-2-FAQ-Chatbot/backend
 ./venv/bin/pytest -v
 ```
+All 60 automated unit/API/QA tests mock Ollama HTTP calls so CI/offline test runs remain fast and deterministic.
 
-Verify dependency consistency:
-```bash
-./venv/bin/pip check
-```
+## 21. Troubleshooting
 
----
+- **`Ollama offline` in status badge:** Start Ollama with `ollama serve` and verify `curl http://localhost:11434/api/tags`.
+- **`Model llama3.2:3b missing`:** Run `ollama pull llama3.2:3b`.
+- **CORS errors:** Confirm `CORS_ORIGINS` in `backend/.env` matches your exact frontend origin (`http://localhost:5500`).
 
-## 15. Limitations of TF-IDF and Cosine Similarity
+## 22. Limitations & Deployment Note
 
-- **Lexical Overlap Dependency:** TF-IDF relies on shared word and n-gram overlap rather than deep semantic understanding, so unseen synonyms (e.g., *"reimbursement"* vs. *"fee"*) may score lower unless included in `alternate_questions`.
-- **Similarity Score Is Not a Calibrated Probability:** Cosine similarity values in `[0.0, 1.0]` measure vector angle alignment, not statistical certainty.
-- **Fixed Threshold Trade-Off:** Raising `SIMILARITY_THRESHOLD` reduces false positives but can reject valid paraphrases; lowering it increases recall at the risk of weak matches.
-- **Static Knowledge Base:** Answers come strictly from `dataset/faqs.json` without multi-turn conversational memory.
+- **Local Ollama Requirement:** The Ollama model must run on the same machine or a properly secured, reachable host as the Flask backend. A cloud deployment (such as Render) cannot reach `http://localhost:11434` on your personal computer unless Ollama is hosted on a reachable, authenticated server.
+- **In-Memory Sessions:** Conversation history resets when the Flask server restarts.
+- **TF-IDF Lexical Retrieval:** Unseen synonyms not in `alternate_questions` fall back to General AI Mode.
 
----
+## Screenshots
 
-## 16. Screenshots
-
-> Capture UI screenshots and save them in `docs/screenshots/` before final submission:
-> - `docs/screenshots/desktop-welcome.png` — Desktop Welcome State & Suggested Topics
-> - `docs/screenshots/desktop-chat.png` — Active Conversation with Matched FAQ & Score
-> - `docs/screenshots/mobile-drawer.png` — Mobile Responsive Layout & Topics Drawer
-
----
-
-## 17. Deployment Instructions
-
-### Backend on Render (Python + Gunicorn)
-1. Connect your GitHub repository in [Render](https://render.com/) using `Task-2-FAQ-Chatbot/render.yaml` (or create a Web Service with **Root Directory** `Task-2-FAQ-Chatbot/backend`).
-2. **Build Command:**
-   ```bash
-   pip install -r requirements.txt && python -c "import nltk; nltk.download('punkt_tab', quiet=True); nltk.download('stopwords', quiet=True); nltk.download('wordnet', quiet=True)"
-   ```
-3. **Start Command:**
-   ```bash
-   gunicorn --config gunicorn.conf.py app:app
-   ```
-4. **Health Check Path:** `/api/health`
-5. Set environment variables: `FLASK_ENV=production`, `FLASK_DEBUG=0`, `SIMILARITY_THRESHOLD=0.32`, and `CORS_ORIGINS=https://<your-vercel-domain>.vercel.app`.
-
-### Frontend on Vercel (Static HTML/CSS/JS)
-1. Update `Task-2-FAQ-Chatbot/frontend/js/config.js` with your Render backend URL:
-   ```js
-   window.FAQ_CHATBOT_CONFIG = {
-     API_BASE_URL: "https://<your-render-service>.onrender.com/api",
-   };
-   ```
-2. Import the repository in [Vercel](https://vercel.com/) with **Root Directory** set to `Task-2-FAQ-Chatbot/frontend` (no build step required; `vercel.json` adds security headers).
+> Add UI screenshots in `docs/screenshots/`:
+> - `docs/screenshots/desktop-faq-mode.png`
+> - `docs/screenshots/desktop-general-mode.png`
+> - `docs/screenshots/mobile-layout.png`

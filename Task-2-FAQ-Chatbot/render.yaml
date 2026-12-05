@@ -1,6 +1,8 @@
+# Note: Local Ollama (http://localhost:11434) is not accessible from Render cloud containers.
+# To deploy on Render, host Ollama on a secured, reachable server and set OLLAMA_BASE_URL.
 services:
   - type: web
-    name: codealpha-faq-chatbot-api
+    name: faq-desk-backend
     runtime: python
     rootDir: Task-2-FAQ-Chatbot/backend
     buildCommand: pip install -r requirements.txt && python -c "import nltk; nltk.download('punkt_tab', quiet=True); nltk.download('stopwords', quiet=True); nltk.download('wordnet', quiet=True)"
@@ -11,6 +13,12 @@ services:
         value: production
       - key: FLASK_DEBUG
         value: "0"
+      - key: OLLAMA_BASE_URL
+        sync: false
+      - key: OLLAMA_MODEL
+        value: llama3.2:3b
+      - key: OLLAMA_TIMEOUT
+        value: "120"
       - key: SIMILARITY_THRESHOLD
         value: "0.32"
       - key: MAX_MESSAGE_LENGTH
