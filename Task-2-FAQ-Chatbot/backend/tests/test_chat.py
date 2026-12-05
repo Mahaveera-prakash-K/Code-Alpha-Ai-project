@@ -117,3 +117,35 @@ def test_cors_allows_configured_origin_and_blocks_others(client):
 
     disallowed = client.get("/api/health", headers={"Origin": "https://evil.example.com"})
     assert disallowed.headers.get("Access-Control-Allow-Origin") is None
+
+
+def test_chat_endpoint_rejects_invalid_session_id(client):
+    resp = client.post(
+        "/api/chat",
+        json={"message": "Hello", "session_id": "../etc/passwd"},
+    )
+    assert resp.status_code == 400
+    assert "session_id" in resp.get_json()["message"]
+
+
+def test_chat_endpoint_enforces_rate_limit():
+    from utils.rate_limiter import SlidingWindowRateLimiter
+
+    app = create_app()
+    mock_ai = MagicMock()
+    mock_ai.generate_reply.return_value = {
+        "content": "OK",
+        "model": "llama3.2:3b",
+        "mode": "general",
+    }
+    app.extensions["conversation_service"].ai_service = mock_ai
+    app.extensions["rate_limiter"] = SlidingWindowRateLimiter(
+        max_requests=2, window_seconds=60
+    )
+    client = app.test_client()
+
+    assert client.post("/api/chat", json={"message": "First"}).status_code == 200
+    assert client.post("/api/chat", json={"message": "Second"}).status_code == 200
+    limited = client.post("/api/chat", json={"message": "Third"})
+    assert limited.status_code == 429
+    assert limited.get_json()["success"] is False

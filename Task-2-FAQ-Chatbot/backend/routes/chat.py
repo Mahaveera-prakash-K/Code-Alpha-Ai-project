@@ -12,6 +12,14 @@ chat_bp = Blueprint("chat", __name__, url_prefix="/api")
 @chat_bp.route("/chat", methods=["POST"])
 def chat():
     """Process a user message in FAQ mode or General AI mode."""
+    limiter = current_app.extensions.get("rate_limiter")
+    client_key = request.remote_addr or "local"
+    if limiter is not None and not limiter.is_allowed(client_key):
+        return error_response(
+            "Rate limit exceeded. Please wait a moment before sending another message.",
+            status_code=429,
+        )
+
     if not request.is_json:
         return error_response(
             "Unsupported Media Type. Content-Type must be application/json.",

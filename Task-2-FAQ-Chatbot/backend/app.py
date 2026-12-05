@@ -6,6 +6,7 @@ from nlp.chatbot_engine import FAQChatbotEngine
 from routes import chat_bp, health_bp
 from services.ai_service import AIService
 from services.conversation_service import ConversationService
+from utils.rate_limiter import SlidingWindowRateLimiter
 from utils.responses import error_response
 
 
@@ -47,6 +48,10 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     app.extensions["chatbot_engine"] = retriever
     app.extensions["ai_service"] = ai_service
     app.extensions["conversation_service"] = conversation_service
+    app.extensions["rate_limiter"] = SlidingWindowRateLimiter(
+        max_requests=app.config.get("RATE_LIMIT_PER_MINUTE", 60),
+        window_seconds=60,
+    )
 
     app.register_blueprint(health_bp)
     app.register_blueprint(chat_bp)
