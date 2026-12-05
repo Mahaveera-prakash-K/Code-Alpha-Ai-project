@@ -4,6 +4,8 @@ from flask_cors import CORS
 from config import Config
 from nlp.chatbot_engine import FAQChatbotEngine
 from routes import chat_bp, health_bp
+from services.ai_service import AIService
+from services.conversation_service import ConversationService
 from utils.responses import error_response
 
 
@@ -17,7 +19,7 @@ def configure_logging(app: Flask) -> None:
 
 
 def create_app(config_class: type[Config] = Config) -> Flask:
-    """Application factory for Task 2 FAQ Chatbot Flask backend."""
+    """Application factory for FAQ Desk Flask backend."""
     app = Flask(__name__)
     app.config.from_object(config_class)
     configure_logging(app)
@@ -28,11 +30,23 @@ def create_app(config_class: type[Config] = Config) -> Flask:
         supports_credentials=True,
     )
 
-    engine = FAQChatbotEngine(
+    retriever = FAQChatbotEngine(
         dataset_path=app.config.get("FAQ_DATASET_PATH"),
         similarity_threshold=app.config.get("SIMILARITY_THRESHOLD"),
     )
-    app.extensions["chatbot_engine"] = engine
+    ai_service = AIService(
+        base_url=app.config.get("OLLAMA_BASE_URL"),
+        model=app.config.get("OLLAMA_MODEL"),
+        timeout=app.config.get("OLLAMA_TIMEOUT"),
+    )
+    conversation_service = ConversationService(
+        retriever=retriever,
+        ai_service=ai_service,
+    )
+
+    app.extensions["chatbot_engine"] = retriever
+    app.extensions["ai_service"] = ai_service
+    app.extensions["conversation_service"] = conversation_service
 
     app.register_blueprint(health_bp)
     app.register_blueprint(chat_bp)

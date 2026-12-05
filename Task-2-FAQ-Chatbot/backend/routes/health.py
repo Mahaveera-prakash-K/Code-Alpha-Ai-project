@@ -5,11 +5,18 @@ health_bp = Blueprint("health", __name__, url_prefix="/api")
 
 @health_bp.route("/health", methods=["GET"])
 def health_check():
-    """Health check endpoint returning structured service metadata."""
+    """Health check endpoint returning structured service and Ollama status."""
     app_name = current_app.config.get("APP_NAME", "FAQ Desk")
     version = current_app.config.get("APP_VERSION", "1.0.0")
-    engine = current_app.extensions.get("chatbot_engine")
-    faq_count = len(engine.faqs) if engine is not None else 0
+    retriever = current_app.extensions.get("chatbot_engine")
+    ai_service = current_app.extensions.get("ai_service")
+
+    faq_count = len(retriever.faqs) if retriever is not None else 0
+    ai_status = (
+        ai_service.check_availability()
+        if ai_service is not None
+        else {"ollama_reachable": False, "model": None, "model_available": False}
+    )
 
     return (
         jsonify(
@@ -24,8 +31,9 @@ def health_check():
                     "service": app_name,
                     "status": "ok",
                     "version": version,
-                    "engine_ready": engine is not None,
+                    "engine_ready": retriever is not None,
                     "faq_count": faq_count,
+                    **ai_status,
                 },
             }
         ),

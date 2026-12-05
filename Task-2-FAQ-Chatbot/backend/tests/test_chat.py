@@ -1,67 +1,85 @@
 from unittest.mock import MagicMock
 from app import create_app
+from services.ai_service import AIServiceUnavailableError
 
 
-def test_chat_endpoint_returns_matched_faq():
+def test_chat_endpoint_returns_faq_mode_with_mocked_ai():
     app = create_app()
+    mock_ai = MagicMock()
+    mock_ai.generate_reply.return_value = {
+        "content": "You can contact CodeAlpha support via the email in your onboarding letter.",
+        "model": "llama3.2:3b",
+        "mode": "faq",
+    }
+    app.extensions["conversation_service"].ai_service = mock_ai
     client = app.test_client()
 
     resp = client.post(
         "/api/chat",
-        json={"message": "How can I contact support?"},
+        json={"message": "How can I contact support?", "session_id": "test-s1"},
     )
     assert resp.status_code == 200
     data = resp.get_json()
     assert data["success"] is True
-    assert data["fallback"] is False
-    assert data["matched"] is True
-    assert data["faq_id"] == "faq-048"
+    assert data["response_mode"] == "faq"
+    assert data["matched_faq_id"] == "faq-048"
     assert data["category"] == "Support & Certificates"
-    assert isinstance(data["similarity_score"], float)
-    assert data["similarity_score"] >= 0.32
-    assert "support" in data["answer"].lower()
+    assert data["session_id"] == "test-s1"
 
 
-def test_chat_endpoint_returns_fallback_for_unrelated_message():
+def test_chat_endpoint_returns_general_mode_for_general_question():
     app = create_app()
+    mock_ai = MagicMock()
+    mock_ai.generate_reply.return_value = {
+        "content": "Machine learning is a field of AI that learns patterns from data.",
+        "model": "llama3.2:3b",
+        "mode": "general",
+    }
+    app.extensions["conversation_service"].ai_service = mock_ai
     client = app.test_client()
 
     resp = client.post(
         "/api/chat",
-        json={"message": "Tell me about quantum computing superconductors"},
+        json={"message": "What is machine learning?", "session_id": "test-s2"},
     )
     assert resp.status_code == 200
     data = resp.get_json()
     assert data["success"] is True
-    assert data["fallback"] is True
-    assert data["matched"] is False
-    assert "faq_id" not in data
-    assert "category" not in data
+    assert data["response_mode"] == "general"
+    assert data["matched_faq_id"] is None
 
 
-def test_chat_endpoint_rejects_missing_or_blank_message():
+def test_chat_reset_endpoint_clears_session():
     app = create_app()
+    mock_ai = MagicMock()
+    mock_ai.generate_reply.return_value = {
+        "content": "Answer",
+        "model": "llama3.2:3b",
+        "mode": "general",
+    }
+    app.extensions["conversation_service"].ai_service = mock_ai
     client = app.test_client()
 
+    client.post("/api/chat", json={"message": "Hi", "session_id": "reset-me"})
+    reset_resp = client.post("/api/chat/reset", json={"session_id": "reset-me"})
+    assert reset_resp.status_code == 200
+    assert reset_resp.get_json()["cleared"] is True
+
+
+def test_chat_endpoint_rejects_missing_or_blank_message(client):
     for payload in ({}, {"message": ""}, {"message": "   "}, {"message": 123}):
         resp = client.post("/api/chat", json=payload)
         assert resp.status_code == 400
         assert resp.get_json()["success"] is False
 
 
-def test_chat_endpoint_rejects_too_long_message():
-    app = create_app()
-    client = app.test_client()
-
+def test_chat_endpoint_rejects_too_long_message(client):
     resp = client.post("/api/chat", json={"message": "a" * 501})
     assert resp.status_code == 400
     assert "maximum length" in resp.get_json()["message"].lower()
 
 
-def test_chat_endpoint_rejects_unsupported_content_type():
-    app = create_app()
-    client = app.test_client()
-
+def test_chat_endpoint_rejects_unsupported_content_type(client):
     resp = client.post(
         "/api/chat",
         data="How can I contact support?",
@@ -71,10 +89,7 @@ def test_chat_endpoint_rejects_unsupported_content_type():
     assert resp.get_json()["success"] is False
 
 
-def test_chat_endpoint_rejects_malformed_json():
-    app = create_app()
-    client = app.test_client()
-
+def test_chat_endpoint_rejects_malformed_json(client):
     resp = client.post(
         "/api/chat",
         data="{bad json",
@@ -84,25 +99,19 @@ def test_chat_endpoint_rejects_malformed_json():
     assert resp.get_json()["success"] is False
 
 
-def test_chat_endpoint_handles_engine_error_safely():
+def test_chat_endpoint_handles_ollama_unavailable_safely():
     app = create_app()
-    broken_engine = MagicMock()
-    broken_engine.match.side_effect = RuntimeError("internal vector error")
-    app.extensions["chatbot_engine"] = broken_engine
-
+    mock_ai = MagicMock()
+    mock_ai.generate_reply.side_effect = AIServiceUnavailableError()
+    app.extensions["conversation_service"].ai_service = mock_ai
     client = app.test_client()
+
     resp = client.post("/api/chat", json={"message": "Hello"})
-
-    assert resp.status_code == 500
-    body = resp.get_json()
-    assert body["success"] is False
-    assert "internal vector error" not in resp.get_data(as_text=True)
+    assert resp.status_code == 503
+    assert "ollama" in resp.get_json()["message"].lower()
 
 
-def test_cors_allows_configured_origin_and_blocks_others():
-    app = create_app()
-    client = app.test_client()
-
+def test_cors_allows_configured_origin_and_blocks_others(client):
     allowed = client.get("/api/health", headers={"Origin": "http://localhost:5500"})
     assert allowed.headers.get("Access-Control-Allow-Origin") == "http://localhost:5500"
 
