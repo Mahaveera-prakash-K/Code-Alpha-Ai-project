@@ -32,6 +32,9 @@ def test_frontend_js_keyboard_session_and_safe_dom():
     assert 'event.key === "Enter" && !event.shiftKey' in js
     assert "clear-chat-btn" in js
     assert "prompts-toggle" in js
+    assert "/chat/reset" in js
+    assert "session_id" in js
+    assert "response_mode" in js
 
     node_bin = shutil.which("node")
     if node_bin:
