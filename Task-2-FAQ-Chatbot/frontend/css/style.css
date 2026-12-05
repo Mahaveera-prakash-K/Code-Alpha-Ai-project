@@ -338,6 +338,16 @@ body {
   font-weight: 500;
 }
 
+.meta-tag.mode-faq {
+  background: var(--accent-soft);
+  color: var(--accent-cobalt);
+}
+
+.meta-tag.mode-general {
+  background: #ecfdf5;
+  color: var(--status-ok);
+}
+
 .btn-copy {
   display: inline-flex;
   align-items: center;

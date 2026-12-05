@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CodeAlpha Intern Desk — FAQ Assistant</title>
+    <title>FAQ Desk — Local AI Assistant</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -22,8 +22,8 @@
             </svg>
           </div>
           <div>
-            <h1 class="brand-title">CodeAlpha Intern Desk</h1>
-            <p class="brand-subtitle">Internship and technical FAQ assistant</p>
+            <h1 class="brand-title">FAQ Desk</h1>
+            <p class="brand-subtitle">Local AI FAQ and general assistant</p>
           </div>
         </div>
 
@@ -58,11 +58,11 @@
         <aside
           id="prompts-sidebar"
           class="prompts-rail"
-          aria-label="Suggested FAQ topics"
+          aria-label="Suggested FAQ and AI prompts"
         >
           <div class="rail-header">
-            <h2 class="rail-title">Suggested questions</h2>
-            <p class="rail-caption">Select a question to ask the assistant.</p>
+            <h2 class="rail-title">Suggested prompts</h2>
+            <p class="rail-caption">Ask an internship FAQ or a general technical question.</p>
           </div>
 
           <div class="prompt-list" id="sidebar-prompts">
@@ -75,11 +75,11 @@
             <button type="button" class="prompt-item" data-question="Why does my frontend get a CORS error when calling Flask?">
               Why does my frontend get a CORS error when calling Flask?
             </button>
-            <button type="button" class="prompt-item" data-question="How do I create and activate a Python virtual environment on Ubuntu?">
-              How do I set up a Python virtual environment on Ubuntu?
+            <button type="button" class="prompt-item" data-question="What is machine learning in simple terms?">
+              What is machine learning in simple terms?
             </button>
-            <button type="button" class="prompt-item" data-question="How do I push local commits to GitHub over HTTPS?">
-              How do I push local commits to GitHub over HTTPS?
+            <button type="button" class="prompt-item" data-question="Explain how REST APIs work in web development.">
+              Explain how REST APIs work in web development.
             </button>
             <button type="button" class="prompt-item" data-question="When will I receive my CodeAlpha internship completion certificate?">
               When will I receive my completion certificate?
@@ -100,12 +100,12 @@
 
           <form id="chat-form" class="composer" novalidate>
             <div class="composer-box">
-              <label for="message-input" class="sr-only">Ask an FAQ question</label>
+              <label for="message-input" class="sr-only">Ask a question</label>
               <textarea
                 id="message-input"
                 rows="1"
                 maxlength="500"
-                placeholder="Ask about internship tasks, setup, Git, or certificates..."
+                placeholder="Ask an internship FAQ or any programming question..."
               ></textarea>
               <button
                 type="submit"

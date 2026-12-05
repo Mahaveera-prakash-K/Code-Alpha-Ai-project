@@ -1,6 +1,7 @@
 (function () {
-  const SESSION_STORAGE_KEY = "codealpha-faq-session-history";
-  const REQUEST_TIMEOUT_MS = 15000;
+  const SESSION_MESSAGES_KEY = "faq-desk-session-messages";
+  const SESSION_ID_KEY = "faq-desk-session-id";
+  const REQUEST_TIMEOUT_MS = 120000;
 
   function resolveApiBase() {
     const configured = window.FAQ_CHATBOT_CONFIG?.API_BASE_URL?.trim();
@@ -29,17 +30,40 @@
 
   let isSending = false;
   let sessionHistory = [];
+  let sessionId = getOrCreateSessionId();
 
   const STARTER_QUESTIONS = [
     "How long does the CodeAlpha internship last?",
     "How do I submit my completed CodeAlpha tasks?",
-    "Why does my frontend get a CORS error when calling Flask?",
+    "What is machine learning in simple terms?",
     "When will I receive my CodeAlpha internship completion certificate?",
   ];
 
+  function getOrCreateSessionId() {
+    try {
+      const existing = sessionStorage.getItem(SESSION_ID_KEY);
+      if (existing && /^[a-zA-Z0-9_-]{1,100}$/.test(existing)) {
+        return existing;
+      }
+      const generated =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `sess-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      sessionStorage.setItem(SESSION_ID_KEY, generated);
+      return generated;
+    } catch {
+      return `sess-${Date.now()}`;
+    }
+  }
+
+  function formatTime(isoString) {
+    const date = isoString ? new Date(isoString) : new Date();
+    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+
   function loadSessionHistory() {
     try {
-      const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+      const raw = sessionStorage.getItem(SESSION_MESSAGES_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed : [];
@@ -50,7 +74,7 @@
 
   function saveSessionHistory() {
     try {
-      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionHistory));
+      sessionStorage.setItem(SESSION_MESSAGES_KEY, JSON.stringify(sessionHistory));
     } catch {
       // Ignore storage quota errors
     }
@@ -82,8 +106,17 @@
       if (!payload || payload.success !== true) {
         throw new Error("Invalid health response");
       }
-      const count = payload.data?.faq_count;
-      setStatus("online", count ? `Ready (${count} FAQs)` : "Ready");
+      const data = payload.data || {};
+      if (data.ollama_reachable === false) {
+        setStatus("offline", "Ollama offline");
+        return;
+      }
+      if (data.model_available === false) {
+        setStatus("offline", `Model ${data.model || ""} missing`);
+        return;
+      }
+      const modelLabel = data.model ? ` (${data.model})` : "";
+      setStatus("online", `Ready${modelLabel}`);
     } catch {
       setStatus("offline", "Backend offline");
     } finally {
@@ -99,12 +132,12 @@
 
     const heading = document.createElement("h2");
     heading.className = "welcome-heading";
-    heading.textContent = "Ask anything about the CodeAlpha AI internship";
+    heading.textContent = "Ask FAQ Desk anything";
 
     const body = document.createElement("p");
     body.className = "welcome-body";
     body.textContent =
-      "Get instant answers on task deadlines, GitHub setup, Flask and React configuration, and certificate verification.";
+      "Answers CodeAlpha internship FAQs from the verified knowledge base and handles general programming questions using local Ollama AI.";
 
     const startersGrid = document.createElement("div");
     startersGrid.className = "welcome-starters";
@@ -135,7 +168,7 @@
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
-  function appendUserMessage(text, persist = true) {
+  function appendUserMessage(text, timestamp = new Date().toISOString(), persist = true) {
     removeWelcomeState();
     const row = document.createElement("div");
     row.className = "message-row user";
@@ -143,13 +176,20 @@
     const bubble = document.createElement("div");
     bubble.className = "message-bubble";
     bubble.textContent = text;
-
     row.appendChild(bubble);
+
+    const footer = document.createElement("div");
+    footer.className = "message-footer";
+    const timeTag = document.createElement("span");
+    timeTag.textContent = formatTime(timestamp);
+    footer.appendChild(timeTag);
+    row.appendChild(footer);
+
     chatMessages.appendChild(row);
     scrollToBottom();
 
     if (persist) {
-      sessionHistory.push({ role: "user", text });
+      sessionHistory.push({ role: "user", text, timestamp });
       saveSessionHistory();
     }
   }
@@ -161,7 +201,7 @@
 
     const bubble = document.createElement("div");
     bubble.className = "message-bubble";
-    bubble.setAttribute("aria-label", "Assistant is finding an answer");
+    bubble.setAttribute("aria-label", "Assistant is generating a response");
 
     const dots = document.createElement("div");
     dots.className = "typing-dots";
@@ -183,13 +223,19 @@
   }
 
   function appendAssistantMessage(
-    { answer, category, similarityScore, isFallback, isError },
+    {
+      answer,
+      responseMode,
+      matchedFaqId,
+      category,
+      isError,
+      timestamp = new Date().toISOString(),
+    },
     persist = true
   ) {
     removeWelcomeState();
     const row = document.createElement("div");
     row.className = "message-row assistant";
-    if (isFallback) row.classList.add("is-fallback");
     if (isError) row.classList.add("is-error");
 
     const bubble = document.createElement("div");
@@ -200,11 +246,21 @@
     const footer = document.createElement("div");
     footer.className = "message-footer";
 
-    if (isFallback && !isError) {
-      const fallbackTag = document.createElement("span");
-      fallbackTag.className = "meta-tag";
-      fallbackTag.textContent = "No close FAQ match";
-      footer.appendChild(fallbackTag);
+    if (!isError && responseMode) {
+      const modeTag = document.createElement("span");
+      modeTag.className = `meta-tag ${
+        responseMode === "faq" ? "mode-faq" : "mode-general"
+      }`;
+      modeTag.textContent =
+        responseMode === "faq" ? "FAQ Mode" : "General AI Mode";
+      footer.appendChild(modeTag);
+    }
+
+    if (matchedFaqId) {
+      const idTag = document.createElement("span");
+      idTag.className = "meta-tag";
+      idTag.textContent = matchedFaqId;
+      footer.appendChild(idTag);
     }
 
     if (category) {
@@ -214,11 +270,9 @@
       footer.appendChild(catTag);
     }
 
-    if (typeof similarityScore === "number") {
-      const scoreTag = document.createElement("span");
-      scoreTag.textContent = `Match score: ${similarityScore.toFixed(2)}`;
-      footer.appendChild(scoreTag);
-    }
+    const timeTag = document.createElement("span");
+    timeTag.textContent = formatTime(timestamp);
+    footer.appendChild(timeTag);
 
     if (!isError) {
       const copyBtn = document.createElement("button");
@@ -239,10 +293,7 @@
       footer.appendChild(copyBtn);
     }
 
-    if (footer.childNodes.length > 0) {
-      row.appendChild(footer);
-    }
-
+    row.appendChild(footer);
     chatMessages.appendChild(row);
     scrollToBottom();
 
@@ -250,11 +301,11 @@
       sessionHistory.push({
         role: "assistant",
         answer,
+        responseMode: responseMode || null,
+        matchedFaqId: matchedFaqId || null,
         category: category || null,
-        similarityScore:
-          typeof similarityScore === "number" ? similarityScore : null,
-        isFallback: Boolean(isFallback),
         isError: Boolean(isError),
+        timestamp,
       });
       saveSessionHistory();
     }
@@ -270,7 +321,7 @@
     chatMessages.replaceChildren();
     sessionHistory.forEach((entry) => {
       if (entry.role === "user") {
-        appendUserMessage(entry.text, false);
+        appendUserMessage(entry.text, entry.timestamp, false);
       } else if (entry.role === "assistant") {
         appendAssistantMessage(entry, false);
       }
@@ -317,7 +368,7 @@
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify({ message: text }),
+        body: JSON.stringify({ message: text, session_id: sessionId }),
         signal: controller.signal,
       });
 
@@ -332,19 +383,28 @@
         return;
       }
 
+      if (payload.session_id) {
+        sessionId = payload.session_id;
+        try {
+          sessionStorage.setItem(SESSION_ID_KEY, sessionId);
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
       appendAssistantMessage({
         answer: payload.answer,
+        responseMode: payload.response_mode,
+        matchedFaqId: payload.matched_faq_id,
         category: payload.category,
-        similarityScore: payload.similarity_score,
-        isFallback: Boolean(payload.fallback),
       });
     } catch (error) {
       removeTypingIndicator();
       const timedOut = error instanceof DOMException && error.name === "AbortError";
       appendAssistantMessage({
         answer: timedOut
-          ? "The request timed out while waiting for the server. Please try again."
-          : `Cannot reach the Flask backend at ${API_BASE}. Start the backend server and try again.`,
+          ? "The local AI model timed out while generating a response. Please try again."
+          : `Cannot reach the Flask backend at ${API_BASE}. Ensure Flask and Ollama are running.`,
         isError: true,
       });
     } finally {
@@ -352,6 +412,23 @@
       isSending = false;
       updateComposerState();
       messageInput.focus();
+    }
+  }
+
+  async function resetConversation() {
+    sessionHistory = [];
+    saveSessionHistory();
+    renderWelcomeState();
+    messageInput.focus();
+
+    try {
+      await fetch(`${API_BASE}/chat/reset`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId }),
+      });
+    } catch {
+      // Local state is already cleared even if backend is offline
     }
   }
 
@@ -369,12 +446,7 @@
     }
   });
 
-  clearChatBtn.addEventListener("click", () => {
-    sessionHistory = [];
-    saveSessionHistory();
-    renderWelcomeState();
-    messageInput.focus();
-  });
+  clearChatBtn.addEventListener("click", resetConversation);
 
   promptsToggle.addEventListener("click", () => {
     const isOpen = promptsSidebar.classList.toggle("is-open");
