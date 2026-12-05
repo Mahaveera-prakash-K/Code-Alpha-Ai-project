@@ -9,7 +9,7 @@
     }
     const host = window.location.hostname;
     if (host === "localhost" || host === "127.0.0.1") {
-      return `http://${host}:5001/api`;
+      return `http://${host}:5000/api`;
     }
     return `${window.location.origin}/api`;
   }
