@@ -28,6 +28,7 @@ def test_validator_rejects_duplicate_ids():
             "question": "First question?",
             "alternate_questions": ["Alt first?"],
             "answer": "First answer.",
+            "tags": ["test"],
         },
         {
             "id": "faq-dup",
@@ -35,6 +36,7 @@ def test_validator_rejects_duplicate_ids():
             "question": "Second question?",
             "alternate_questions": ["Alt second?"],
             "answer": "Second answer.",
+            "tags": ["test"],
         },
     ]
     with pytest.raises(DatasetValidationError, match="Duplicate FAQ ID"):
@@ -49,6 +51,7 @@ def test_validator_rejects_duplicate_questions_case_insensitive():
             "question": "How do I submit?",
             "alternate_questions": ["Where do I submit?"],
             "answer": "Use the official form.",
+            "tags": ["test"],
         },
         {
             "id": "faq-2",
@@ -56,6 +59,7 @@ def test_validator_rejects_duplicate_questions_case_insensitive():
             "question": "  how do i submit? ",
             "alternate_questions": ["Submission link?"],
             "answer": "Use the official form.",
+            "tags": ["test"],
         },
     ]
     with pytest.raises(DatasetValidationError, match="Duplicate question"):
@@ -69,6 +73,7 @@ def test_validator_rejects_missing_required_field():
             "category": "General",
             "question": "Missing answer?",
             "alternate_questions": ["No answer field?"],
+            "tags": ["test"],
         }
     ]
     with pytest.raises(DatasetValidationError, match="missing required field"):
@@ -83,6 +88,7 @@ def test_validator_rejects_invalid_types():
             "question": "Valid question?",
             "alternate_questions": "Not a list",
             "answer": "Valid answer.",
+            "tags": ["test"],
         }
     ]
     with pytest.raises(DatasetValidationError, match="non-empty list"):

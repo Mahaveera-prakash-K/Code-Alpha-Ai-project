@@ -7,7 +7,13 @@
       "Tell me about the CodeAlpha AI internship program",
       "How does the CodeAlpha AI internship work?"
     ],
-    "answer": "The CodeAlpha Artificial Intelligence Internship is a hands-on virtual program where interns build real-world AI projects such as language translation tools, FAQ chatbots, and machine learning applications."
+    "answer": "The CodeAlpha Artificial Intelligence Internship is a hands-on virtual program where interns build real-world AI projects such as language translation tools, FAQ chatbots, and machine learning applications.",
+    "tags": [
+      "codealpha",
+      "internship",
+      "program",
+      "artificial"
+    ]
   },
   {
     "id": "faq-002",
@@ -17,7 +23,12 @@
       "What is the duration of the internship?",
       "How many weeks is the CodeAlpha program?"
     ],
-    "answer": "The standard CodeAlpha internship cohort runs for four weeks, giving you enough time to complete your assigned tasks, test them thoroughly, and submit them before the deadline."
+    "answer": "The standard CodeAlpha internship cohort runs for four weeks, giving you enough time to complete your assigned tasks, test them thoroughly, and submit them before the deadline.",
+    "tags": [
+      "codealpha",
+      "internship",
+      "program"
+    ]
   },
   {
     "id": "faq-003",
@@ -27,7 +38,12 @@
       "Can I complete this internship online from home?",
       "Do I need to visit an office for the internship?"
     ],
-    "answer": "Yes, the CodeAlpha internship is 100% remote and self-paced within your cohort dates, so you can work from anywhere with an internet connection."
+    "answer": "Yes, the CodeAlpha internship is 100% remote and self-paced within your cohort dates, so you can work from anywhere with an internet connection.",
+    "tags": [
+      "codealpha",
+      "internship",
+      "program"
+    ]
   },
   {
     "id": "faq-004",
@@ -37,7 +53,14 @@
       "What is the minimum number of tasks required?",
       "Do I have to finish all four tasks?"
     ],
-    "answer": "You must complete at least the minimum required tasks specified in your offer letter—typically two to three tasks—though completing all four tasks strengthens your portfolio."
+    "answer": "You must complete at least the minimum required tasks specified in your offer letter—typically two to three tasks—though completing all four tasks strengthens your portfolio.",
+    "tags": [
+      "codealpha",
+      "internship",
+      "program",
+      "tasks",
+      "complete"
+    ]
   },
   {
     "id": "faq-005",
@@ -47,7 +70,14 @@
       "What skills do I need before starting?",
       "Is prior Python knowledge required?"
     ],
-    "answer": "Basic familiarity with Python programming, Git, and foundational web or machine learning concepts is recommended so you can focus on building and integrating AI features."
+    "answer": "Basic familiarity with Python programming, Git, and foundational web or machine learning concepts is recommended so you can focus on building and integrating AI features.",
+    "tags": [
+      "codealpha",
+      "internship",
+      "program",
+      "prerequisites",
+      "joining"
+    ]
   },
   {
     "id": "faq-006",
@@ -57,7 +87,14 @@
       "Do I have to attend live classes at a specific time?",
       "Is the schedule flexible for college students?"
     ],
-    "answer": "No fixed daily hours are enforced. The schedule is flexible so students and working learners can build their projects around classes and exams."
+    "answer": "No fixed daily hours are enforced. The schedule is flexible so students and working learners can build their projects around classes and exams.",
+    "tags": [
+      "codealpha",
+      "internship",
+      "program",
+      "there",
+      "fixed"
+    ]
   },
   {
     "id": "faq-007",
@@ -67,7 +104,14 @@
       "Is this program suitable for first-year students?",
       "Do I need industry experience to participate?"
     ],
-    "answer": "Yes, beginners with basic coding skills are welcome. Each task is structured into clear milestones so you can learn step by step."
+    "answer": "Yes, beginners with basic coding skills are welcome. Each task is structured into clear milestones so you can learn step by step.",
+    "tags": [
+      "codealpha",
+      "internship",
+      "program",
+      "beginners",
+      "apply"
+    ]
   },
   {
     "id": "faq-008",
@@ -77,7 +121,14 @@
       "How do I know which projects are assigned to me?",
       "Where are the CodeAlpha task instructions sent?"
     ],
-    "answer": "Your official task list and deadlines are included in your welcome email and onboarding PDF sent after registration."
+    "answer": "Your official task list and deadlines are included in your welcome email and onboarding PDF sent after registration.",
+    "tags": [
+      "codealpha",
+      "internship",
+      "program",
+      "where",
+      "official"
+    ]
   },
   {
     "id": "faq-009",
@@ -87,7 +138,14 @@
       "How do I change from AI to Web Development?",
       "Is domain transfer allowed mid-cohort?"
     ],
-    "answer": "Domain changes are generally not permitted once a cohort begins, so contact CodeAlpha support before your start date if you need an adjustment."
+    "answer": "Domain changes are generally not permitted once a cohort begins, so contact CodeAlpha support before your start date if you need an adjustment.",
+    "tags": [
+      "codealpha",
+      "internship",
+      "program",
+      "switch",
+      "domains"
+    ]
   },
   {
     "id": "faq-010",
@@ -97,7 +155,14 @@
       "Do I have to pay to join the CodeAlpha internship?",
       "Is the AI internship free?"
     ],
-    "answer": "Applying for and completing the CodeAlpha internship tasks is free; check your official onboarding details for any optional verification or certificate processing policies."
+    "answer": "Applying for and completing the CodeAlpha internship tasks is free; check your official onboarding details for any optional verification or certificate processing policies.",
+    "tags": [
+      "codealpha",
+      "internship",
+      "program",
+      "there",
+      "registration"
+    ]
   },
   {
     "id": "faq-011",
@@ -107,7 +172,14 @@
       "Where do I upload my project links?",
       "What is the submission process for tasks?"
     ],
-    "answer": "Submit your completed tasks using the official CodeAlpha submission form shared via email before your cohort deadline, including your GitHub repository and LinkedIn demo links."
+    "answer": "Submit your completed tasks using the official CodeAlpha submission form shared via email before your cohort deadline, including your GitHub repository and LinkedIn demo links.",
+    "tags": [
+      "projects",
+      "submission",
+      "tasks",
+      "submit",
+      "completed"
+    ]
   },
   {
     "id": "faq-012",
@@ -117,7 +189,14 @@
       "Is a screen recording required for submission?",
       "Should I post a project video on LinkedIn?"
     ],
-    "answer": "Yes, recording a short 2 to 3 minute walkthrough video demonstrating your running application and posting it on LinkedIn is part of the standard submission guidelines."
+    "answer": "Yes, recording a short 2 to 3 minute walkthrough video demonstrating your running application and posting it on LinkedIn is part of the standard submission guidelines.",
+    "tags": [
+      "projects",
+      "submission",
+      "tasks",
+      "record",
+      "demonstration"
+    ]
   },
   {
     "id": "faq-013",
@@ -127,7 +206,14 @@
       "Can I organize Task 1 and Task 2 in separate folders?",
       "How should I structure my CodeAlpha GitHub repo?"
     ],
-    "answer": "Yes, organizing all tasks inside a single repository with clear task folders such as Task-1-LinguaAI and Task-2-FAQ-Chatbot keeps your portfolio clean and easy to review."
+    "answer": "Yes, organizing all tasks inside a single repository with clear task folders such as Task-1-LinguaAI and Task-2-FAQ-Chatbot keeps your portfolio clean and easy to review.",
+    "tags": [
+      "projects",
+      "submission",
+      "tasks",
+      "should",
+      "internship"
+    ]
   },
   {
     "id": "faq-014",
@@ -137,7 +223,14 @@
       "How do I write good documentation for my task?",
       "What sections are expected in README?"
     ],
-    "answer": "Include a project overview, features, tech stack, folder structure, setup and startup commands, API endpoints, test instructions, and screenshots."
+    "answer": "Include a project overview, features, tech stack, folder structure, setup and startup commands, API endpoints, test instructions, and screenshots.",
+    "tags": [
+      "projects",
+      "submission",
+      "tasks",
+      "should",
+      "include"
+    ]
   },
   {
     "id": "faq-015",
@@ -147,7 +240,13 @@
       "Is live hosting required on Vercel or Render?",
       "Should I include a live demo URL?"
     ],
-    "answer": "Live deployment is optional unless specified, but hosting your frontend on Vercel and backend on Render makes your submission stand out."
+    "answer": "Live deployment is optional unless specified, but hosting your frontend on Vercel and backend on Render makes your submission stand out.",
+    "tags": [
+      "projects",
+      "submission",
+      "tasks",
+      "deploy"
+    ]
   },
   {
     "id": "faq-016",
@@ -157,7 +256,13 @@
       "Can I submit my tasks late?",
       "Is there a grace period for project submission?"
     ],
-    "answer": "Late submissions may delay or disqualify certificate issuance. Reach out to the CodeAlpha support team in advance if you have an unavoidable emergency."
+    "answer": "Late submissions may delay or disqualify certificate issuance. Reach out to the CodeAlpha support team in advance if you have an unavoidable emergency.",
+    "tags": [
+      "projects",
+      "submission",
+      "tasks",
+      "happens"
+    ]
   },
   {
     "id": "faq-017",
@@ -167,7 +272,14 @@
       "Can I fork someone else's project and submit it?",
       "What is the policy on copied code?"
     ],
-    "answer": "No, all submitted code must be your own original work. Plagiarized repositories are rejected during project review."
+    "answer": "No, all submitted code must be your own original work. Plagiarized repositories are rejected during project review.",
+    "tags": [
+      "projects",
+      "submission",
+      "tasks",
+      "plagiarized",
+      "copied"
+    ]
   },
   {
     "id": "faq-018",
@@ -177,7 +289,14 @@
       "Do reviewers look for UI screenshots?",
       "Where should I store project screenshots?"
     ],
-    "answer": "Yes, adding clear screenshots inside a docs/screenshots folder and linking them in README.md helps reviewers quickly evaluate your UI."
+    "answer": "Yes, adding clear screenshots inside a docs/screenshots folder and linking them in README.md helps reviewers quickly evaluate your UI.",
+    "tags": [
+      "projects",
+      "submission",
+      "tasks",
+      "should",
+      "include"
+    ]
   },
   {
     "id": "faq-019",
@@ -187,7 +306,14 @@
       "Am I allowed to use Flask, React, or scikit-learn?",
       "Are third-party packages permitted?"
     ],
-    "answer": "Yes, using standard open-source frameworks and libraries such as Flask, React, scikit-learn, NLTK, or Pytest is encouraged."
+    "answer": "Yes, using standard open-source frameworks and libraries such as Flask, React, scikit-learn, NLTK, or Pytest is encouraged.",
+    "tags": [
+      "projects",
+      "submission",
+      "tasks",
+      "open-source",
+      "libraries"
+    ]
   },
   {
     "id": "faq-020",
@@ -197,7 +323,14 @@
       "What hashtags should I use on LinkedIn?",
       "How do I mention CodeAlpha when sharing my demo?"
     ],
-    "answer": "Mention @CodeAlpha in your LinkedIn caption, include hashtags like #CodeAlpha and #ArtificialIntelligence, and attach your GitHub link and demo video."
+    "answer": "Mention @CodeAlpha in your LinkedIn caption, include hashtags like #CodeAlpha and #ArtificialIntelligence, and attach your GitHub link and demo video.",
+    "tags": [
+      "projects",
+      "submission",
+      "tasks",
+      "codealpha",
+      "linkedin"
+    ]
   },
   {
     "id": "faq-021",
@@ -207,7 +340,14 @@
       "What Python version should I install?",
       "Does the Flask backend work on Python 3.12?"
     ],
-    "answer": "Python 3.11 or 3.12 is recommended. Always create an isolated virtual environment using python3 -m venv venv before installing packages."
+    "answer": "Python 3.11 or 3.12 is recommended. Always create an isolated virtual environment using python3 -m venv venv before installing packages.",
+    "tags": [
+      "setup",
+      "backend",
+      "api",
+      "which",
+      "python"
+    ]
   },
   {
     "id": "faq-022",
@@ -217,7 +357,14 @@
       "How do I set up venv in Linux?",
       "What command activates a Python virtual environment?"
     ],
-    "answer": "Run python3 -m venv venv inside your backend folder, then activate it with source venv/bin/activate before running pip install -r requirements.txt."
+    "answer": "Run python3 -m venv venv inside your backend folder, then activate it with source venv/bin/activate before running pip install -r requirements.txt.",
+    "tags": [
+      "setup",
+      "backend",
+      "api",
+      "create",
+      "activate"
+    ]
   },
   {
     "id": "faq-023",
@@ -227,7 +374,14 @@
       "How do I fix Cross-Origin Resource Sharing errors?",
       "Why is the browser blocking requests to localhost:5000?"
     ],
-    "answer": "Ensure Flask-CORS is configured with your exact frontend origin (for example http://localhost:5173 or http://localhost:5500) including the protocol and port."
+    "answer": "Ensure Flask-CORS is configured with your exact frontend origin (for example http://localhost:5173 or http://localhost:5500) including the protocol and port.",
+    "tags": [
+      "setup",
+      "backend",
+      "api",
+      "frontend",
+      "error"
+    ]
   },
   {
     "id": "faq-024",
@@ -237,7 +391,14 @@
       "How can I test the health endpoint?",
       "What URL checks if the API server is alive?"
     ],
-    "answer": "Send a GET request to /api/health using curl or your browser. A healthy server returns HTTP 200 with success set to true."
+    "answer": "Send a GET request to /api/health using curl or your browser. A healthy server returns HTTP 200 with success set to true.",
+    "tags": [
+      "setup",
+      "backend",
+      "api",
+      "verify",
+      "flask"
+    ]
   },
   {
     "id": "faq-025",
@@ -247,7 +408,13 @@
       "What command runs Python tests?",
       "How do I execute pytest inside the virtual environment?"
     ],
-    "answer": "From the backend directory, run ./venv/bin/pytest -v (or pytest -v with your virtual environment activated) to execute all automated tests."
+    "answer": "From the backend directory, run ./venv/bin/pytest -v (or pytest -v with your virtual environment activated) to execute all automated tests.",
+    "tags": [
+      "setup",
+      "backend",
+      "api",
+      "suite"
+    ]
   },
   {
     "id": "faq-026",
@@ -257,7 +424,14 @@
       "What command starts a local web server for frontend files?",
       "How can I run index.html over HTTP?"
     ],
-    "answer": "Navigate to the frontend directory and run python3 -m http.server 5500, then open http://localhost:5500 in your browser."
+    "answer": "Navigate to the frontend directory and run python3 -m http.server 5500, then open http://localhost:5500 in your browser.",
+    "tags": [
+      "setup",
+      "backend",
+      "api",
+      "serve",
+      "static"
+    ]
   },
   {
     "id": "faq-027",
@@ -267,7 +441,14 @@
       "How do I pull llama3.2:3b in Ollama?",
       "How do I start the Ollama server locally?"
     ],
-    "answer": "Install Ollama from ollama.com, run ollama pull llama3.2:3b to download the model, and keep ollama serve running on port 11434."
+    "answer": "Install Ollama from ollama.com, run ollama pull llama3.2:3b to download the model, and keep ollama serve running on port 11434.",
+    "tags": [
+      "setup",
+      "backend",
+      "api",
+      "install",
+      "local"
+    ]
   },
   {
     "id": "faq-028",
@@ -277,7 +458,14 @@
       "How do I fix Address already in use errors in Flask?",
       "Can I change the backend port number?"
     ],
-    "answer": "Update the PORT variable in your .env file (for example to 5001) or stop the conflicting process listening on that port."
+    "answer": "Update the PORT variable in your .env file (for example to 5001) or stop the conflicting process listening on that port.",
+    "tags": [
+      "setup",
+      "backend",
+      "api",
+      "should",
+      "already"
+    ]
   },
   {
     "id": "faq-029",
@@ -287,7 +475,14 @@
       "How do others install my backend packages?",
       "What is the purpose of requirements.txt?"
     ],
-    "answer": "requirements.txt pins exact package versions so anyone cloning your repository—and cloud platforms like Render—can reproduce your environment reliably."
+    "answer": "requirements.txt pins exact package versions so anyone cloning your repository—and cloud platforms like Render—can reproduce your environment reliably.",
+    "tags": [
+      "setup",
+      "backend",
+      "api",
+      "should",
+      "requirements.txt"
+    ]
   },
   {
     "id": "faq-030",
@@ -297,7 +492,14 @@
       "What command starts Vite dev server?",
       "How do I launch the Task 1 frontend?"
     ],
-    "answer": "Inside the frontend directory, run npm install followed by npm run dev to start the Vite development server on http://localhost:5173."
+    "answer": "Inside the frontend directory, run npm install followed by npm run dev to start the Vite development server on http://localhost:5173.",
+    "tags": [
+      "setup",
+      "backend",
+      "api",
+      "react",
+      "frontend"
+    ]
   },
   {
     "id": "faq-031",
@@ -307,7 +509,14 @@
       "What git command shows untracked and changed files?",
       "How do I inspect my working tree?"
     ],
-    "answer": "Run git status to see staged, unstaged, and untracked files, and use git diff to inspect line-by-line changes before committing."
+    "answer": "Run git status to see staged, unstaged, and untracked files, and use git diff to inspect line-by-line changes before committing.",
+    "tags": [
+      "git",
+      "github",
+      "version-control",
+      "check",
+      "which"
+    ]
   },
   {
     "id": "faq-032",
@@ -317,7 +526,14 @@
       "Why does Git ask for a token instead of my password?",
       "How do I authenticate git push on Linux?"
     ],
-    "answer": "GitHub requires a Personal Access Token (PAT) instead of your account password. Enter your GitHub username and paste your PAT when prompted for a password."
+    "answer": "GitHub requires a Personal Access Token (PAT) instead of your account password. Enter your GitHub username and paste your PAT when prompted for a password.",
+    "tags": [
+      "git",
+      "github",
+      "version-control",
+      "local",
+      "commits"
+    ]
   },
   {
     "id": "faq-033",
@@ -327,7 +543,14 @@
       "What happens if I run git init inside a subfolder?",
       "Should each task folder have its own .git directory?"
     ],
-    "answer": "Running git init inside a subfolder creates a nested repository (gitlink) that prevents the parent repo from tracking those files properly. Keep one .git folder at the repository root."
+    "answer": "Running git init inside a subfolder creates a nested repository (gitlink) that prevents the parent repo from tracking those files properly. Keep one .git folder at the repository root.",
+    "tags": [
+      "git",
+      "github",
+      "version-control",
+      "should",
+      "never"
+    ]
   },
   {
     "id": "faq-034",
@@ -337,7 +560,14 @@
       "Should I commit node_modules or venv to GitHub?",
       "What generated files belong in .gitignore?"
     ],
-    "answer": "Always exclude node_modules/, venv/, .venv/, dist/, __pycache__/, .pytest_cache/, and .env files in .gitignore so repositories stay small and secure."
+    "answer": "Always exclude node_modules/, venv/, .venv/, dist/, __pycache__/, .pytest_cache/, and .env files in .gitignore so repositories stay small and secure.",
+    "tags": [
+      "git",
+      "github",
+      "version-control",
+      "which",
+      "folders"
+    ]
   },
   {
     "id": "faq-035",
@@ -347,7 +577,14 @@
       "What command shows my GitHub remote?",
       "How can I check where origin points?"
     ],
-    "answer": "Run git remote -v to display the fetch and push URLs configured for origin and confirm they point to your GitHub repository."
+    "answer": "Run git remote -v to display the fetch and push URLs configured for origin and confirm they point to your GitHub repository.",
+    "tags": [
+      "git",
+      "github",
+      "version-control",
+      "verify",
+      "remote"
+    ]
   },
   {
     "id": "faq-036",
@@ -357,7 +594,14 @@
       "What is conventional commit formatting?",
       "How do I format feat or chore commit messages?"
     ],
-    "answer": "Use concise conventional commits such as feat(task-2): create FAQ knowledge base or fix(task-1): resolve build issue to keep history readable."
+    "answer": "Use concise conventional commits such as feat(task-2): create FAQ knowledge base or fix(task-1): resolve build issue to keep history readable.",
+    "tags": [
+      "git",
+      "github",
+      "version-control",
+      "should",
+      "write"
+    ]
   },
   {
     "id": "faq-037",
@@ -367,7 +611,14 @@
       "Can I commit Task 2 without touching Task 1?",
       "How do I add a single folder to Git?"
     ],
-    "answer": "Run git add Task-2-FAQ-Chatbot/ and inspect git status and git diff --cached before committing so unrelated files are never included."
+    "answer": "Run git add Task-2-FAQ-Chatbot/ and inspect git status and git diff --cached before committing so unrelated files are never included.",
+    "tags": [
+      "git",
+      "github",
+      "version-control",
+      "stage",
+      "specific"
+    ]
   },
   {
     "id": "faq-038",
@@ -377,7 +628,14 @@
       "Is git push --force dangerous?",
       "When should force push not be used?"
     ],
-    "answer": "Force pushing rewrites shared commit history and can overwrite work on GitHub. Always use standard git push origin main."
+    "answer": "Force pushing rewrites shared commit history and can overwrite work on GitHub. Always use standard git push origin main.",
+    "tags": [
+      "git",
+      "github",
+      "version-control",
+      "should",
+      "avoid"
+    ]
   },
   {
     "id": "faq-039",
@@ -387,7 +645,14 @@
       "Where do I put sensitive configuration values?",
       "Can I hardcode API keys in Python or JavaScript?"
     ],
-    "answer": "Never hardcode API keys in source code or frontend JavaScript. Store them in .env files excluded by .gitignore and provide .env.example templates."
+    "answer": "Never hardcode API keys in source code or frontend JavaScript. Store them in .env files excluded by .gitignore and provide .env.example templates.",
+    "tags": [
+      "security",
+      "best-practices",
+      "production",
+      "should",
+      "secrets"
+    ]
   },
   {
     "id": "faq-040",
@@ -397,7 +662,14 @@
       "How do I handle a leaked Personal Access Token?",
       "Is it safe to keep using an exposed PAT?"
     ],
-    "answer": "Immediately revoke or delete the exposed token in GitHub Developer Settings and generate a new token with the minimum required permissions."
+    "answer": "Immediately revoke or delete the exposed token in GitHub Developer Settings and generate a new token with the minimum required permissions.",
+    "tags": [
+      "security",
+      "best-practices",
+      "production",
+      "should",
+      "accidentally"
+    ]
   },
   {
     "id": "faq-041",
@@ -407,7 +679,14 @@
       "Is FLASK_DEBUG=1 safe on a live server?",
       "Why set FLASK_DEBUG=0 for deployment?"
     ],
-    "answer": "Flask debug mode exposes interactive tracebacks and reloader tools that create security risks in production. Always set FLASK_ENV=production and FLASK_DEBUG=0 on live servers."
+    "answer": "Flask debug mode exposes interactive tracebacks and reloader tools that create security risks in production. Always set FLASK_ENV=production and FLASK_DEBUG=0 on live servers.",
+    "tags": [
+      "security",
+      "best-practices",
+      "production",
+      "should",
+      "flask"
+    ]
   },
   {
     "id": "faq-042",
@@ -417,7 +696,14 @@
       "What does MAX_CONTENT_LENGTH protect against?",
       "How do I prevent oversized POST requests?"
     ],
-    "answer": "Setting MAX_CONTENT_LENGTH in Flask rejects oversized request bodies with HTTP 413, protecting your server memory against abuse and accidental huge uploads."
+    "answer": "Setting MAX_CONTENT_LENGTH in Flask rejects oversized request bodies with HTTP 413, protecting your server memory against abuse and accidental huge uploads.",
+    "tags": [
+      "security",
+      "best-practices",
+      "production",
+      "should",
+      "limit"
+    ]
   },
   {
     "id": "faq-043",
@@ -427,7 +713,14 @@
       "Is Access-Control-Allow-Origin: * safe?",
       "How should CORS origins be configured?"
     ],
-    "answer": "Restricting CORS_ORIGINS to your exact frontend domain prevents unauthorized third-party websites from making authenticated or cross-origin requests to your API."
+    "answer": "Restricting CORS_ORIGINS to your exact frontend domain prevents unauthorized third-party websites from making authenticated or cross-origin requests to your API.",
+    "tags": [
+      "security",
+      "best-practices",
+      "production",
+      "should",
+      "wildcard"
+    ]
   },
   {
     "id": "faq-044",
@@ -437,7 +730,14 @@
       "Can I run app.run() in production on Render?",
       "What WSGI server is recommended for Flask?"
     ],
-    "answer": "Flask's built-in server is single-process and intended only for local development. Use Gunicorn in production for concurrency, stability, and proper worker management."
+    "answer": "Flask's built-in server is single-process and intended only for local development. Use Gunicorn in production for concurrency, stability, and proper worker management.",
+    "tags": [
+      "security",
+      "best-practices",
+      "production",
+      "gunicorn",
+      "instead"
+    ]
   },
   {
     "id": "faq-045",
@@ -447,7 +747,14 @@
       "What checks should POST endpoints perform?",
       "How should empty or malformed JSON requests be handled?"
     ],
-    "answer": "Verify Content-Type is application/json, reject empty or non-string fields, enforce maximum character limits, and return clear HTTP 400 JSON errors."
+    "answer": "Verify Content-Type is application/json, reject empty or non-string fields, enforce maximum character limits, and return clear HTTP 400 JSON errors.",
+    "tags": [
+      "security",
+      "best-practices",
+      "production",
+      "validate",
+      "input"
+    ]
   },
   {
     "id": "faq-046",
@@ -457,7 +764,14 @@
       "How long after submission are certificates issued?",
       "When are CodeAlpha certificates sent out?"
     ],
-    "answer": "Completion certificates are typically issued via email after your cohort ends and your submitted tasks are verified by the CodeAlpha review team."
+    "answer": "Completion certificates are typically issued via email after your cohort ends and your submitted tasks are verified by the CodeAlpha review team.",
+    "tags": [
+      "support",
+      "certificates",
+      "verification",
+      "receive",
+      "codealpha"
+    ]
   },
   {
     "id": "faq-047",
@@ -467,7 +781,14 @@
       "How can I qualify for a CodeAlpha LOR?",
       "Is a recommendation letter provided for top performers?"
     ],
-    "answer": "Outstanding interns who complete all assigned tasks with high code quality, clean documentation, and well-presented demos may be eligible for a Letter of Recommendation."
+    "answer": "Outstanding interns who complete all assigned tasks with high code quality, clean documentation, and well-presented demos may be eligible for a Letter of Recommendation.",
+    "tags": [
+      "support",
+      "certificates",
+      "verification",
+      "receive",
+      "letter"
+    ]
   },
   {
     "id": "faq-048",
@@ -477,7 +798,14 @@
       "Where do I ask questions about my internship?",
       "What is the support channel for interns?"
     ],
-    "answer": "Use the official CodeAlpha support email or community channel listed in your onboarding email, and include your registered name and intern ID."
+    "answer": "Use the official CodeAlpha support email or community channel listed in your onboarding email, and include your registered name and intern ID.",
+    "tags": [
+      "support",
+      "certificates",
+      "verification",
+      "contact",
+      "codealpha"
+    ]
   },
   {
     "id": "faq-049",
@@ -487,7 +815,14 @@
       "Am I allowed to list these tasks in my portfolio?",
       "Can I include my GitHub links when applying for jobs?"
     ],
-    "answer": "Yes, your public GitHub repositories, live demos, and project descriptions are great additions to your resume, portfolio website, and LinkedIn profile."
+    "answer": "Yes, your public GitHub repositories, live demos, and project descriptions are great additions to your resume, portfolio website, and LinkedIn profile.",
+    "tags": [
+      "support",
+      "certificates",
+      "verification",
+      "showcase",
+      "codealpha"
+    ]
   },
   {
     "id": "faq-050",
@@ -497,7 +832,14 @@
       "What is on the final submission checklist?",
       "How do I make sure my task won't be rejected?"
     ],
-    "answer": "Confirm your GitHub repository is public, all intended commits are pushed, README.md is complete, tests pass, and your LinkedIn video link is accessible."
+    "answer": "Confirm your GitHub repository is public, all intended commits are pushed, README.md is complete, tests pass, and your LinkedIn video link is accessible.",
+    "tags": [
+      "support",
+      "certificates",
+      "verification",
+      "should",
+      "verify"
+    ]
   },
   {
     "id": "faq-051",
@@ -507,7 +849,14 @@
       "Does my CodeAlpha repo need to be public?",
       "Will reviewers be able to see a private repository?"
     ],
-    "answer": "Your GitHub repository must be public so CodeAlpha reviewers can inspect your source code, README, and commit history."
+    "answer": "Your GitHub repository must be public so CodeAlpha reviewers can inspect your source code, README, and commit history.",
+    "tags": [
+      "support",
+      "certificates",
+      "verification",
+      "github",
+      "repository"
+    ]
   },
   {
     "id": "faq-052",
@@ -517,6 +866,12 @@
       "Do CodeAlpha certificates have a verification ID?",
       "Can recruiters validate my internship certificate?"
     ],
-    "answer": "Yes, CodeAlpha internship certificates include a unique certificate ID that can be verified through CodeAlpha's official verification portal."
+    "answer": "Yes, CodeAlpha internship certificates include a unique certificate ID that can be verified through CodeAlpha's official verification portal.",
+    "tags": [
+      "support",
+      "certificates",
+      "verification",
+      "verifiable"
+    ]
   }
 ]

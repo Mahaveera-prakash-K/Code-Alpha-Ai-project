@@ -72,6 +72,7 @@ def test_faq_with_multiple_alternate_questions_picks_parent_faq():
                 "How do I run pip install?",
             ],
             "answer": "Run pip install -r requirements.txt inside your virtual environment.",
+            "tags": ["setup", "pip"],
         }
     ]
     engine = FAQChatbotEngine(
